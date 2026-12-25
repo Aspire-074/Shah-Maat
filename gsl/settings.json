@@ -1,0 +1,85 @@
+{
+ "reg": "",
+ "day1": "2027-01-21T17:00",
+ "hours": 3,
+ "arena": "",
+ "arenaMin": 90,
+ "speed": 1,
+ "sound": 0.5,
+ "boards": [
+  [
+   "Prize Pool",
+   "₹36,705"
+  ],
+  [
+   "Your House",
+   "Needs You !!"
+  ]
+ ],
+ "match": "https://www.chess.com/club/iitm-bs-club",
+ "msg": {
+  "sub": "Your ride to the playing venue starts here",
+  "cab": "Hop in !! This cab will take you to the metro station. From there, the metro will take you to your playing venue.",
+  "toMetro": "Next stop, the metro station",
+  "knight": "Hold tight !! I am a knight, so I only turn in L shapes.",
+  "valid": "Your ticket is valid !!",
+  "metro": "This metro will take you to your playing venue. Get in !!",
+  "toVenue": "Next stop, the playing venue",
+  "change": "Something is happening !!",
+  "queen": "Your pawn is now a queen !!",
+  "stop": "This is your stop",
+  "shareH": "Share it and win a gift",
+  "share": "Put your ticket on your Instagram story and write something creative on it.",
+  "gift": "The best ones get reshared on the Shah‑Maat story, and some of them will win a surprise gift from us !!",
+  "arriveH": "You have arrived !!",
+  "arrive": "You have reached your playing venue, {name}. Now wait for the match to begin. {day} starts on {date} at {time}.",
+  "todayH": "Today is the day !!",
+  "today": "{day} starts today at {time}. Take your seat, {name}, and wait for the match to begin.",
+  "liveH": "The match is on !!",
+  "live": "{day} is being played right now, till {time}. Take your seat, {name} !!",
+  "endH": "The journey is complete",
+  "end": "GSL is over, {name}. Thank you for riding with us !!",
+  "regLine": "Did not register yet ?? Click below and register now."
+ },
+ "ticket": {
+  "mz": {
+   "x": 74,
+   "y": 146,
+   "w": 318
+  },
+  "cc": {
+   "x": 512,
+   "y": 146,
+   "w": 286
+  },
+  "sm": {
+   "x": 968,
+   "y": 146,
+   "w": 158
+  }
+ },
+ "board": {
+  "mz": {
+   "x": -185,
+   "y": 0,
+   "w": 126
+  },
+  "cc": {
+   "x": -43,
+   "y": 3,
+   "w": 122
+  },
+  "sm": {
+   "x": 105,
+   "y": 0,
+   "w": 74
+  }
+ },
+ "mail": {
+  "last": "",
+  "rules": "",
+  "arena": "Played on Chess.com",
+  "top": "Every seat on this train is a chess board !!",
+  "intro": "Shah-Maat, the Chess Society of IIT Madras BS, brings you the Grand Swiss League at Margazhi’27. It begins with one Arena on Chess.com. Future Grandmaster or still learning how the knight moves, hop on !!"
+ }
+}
