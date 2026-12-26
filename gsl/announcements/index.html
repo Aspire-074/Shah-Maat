@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang=en><title>GSL announcements</title><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>:root{color-scheme:dark}body{margin:0 auto;max-width:1100px;padding:16px;background:#0B0E17;color:#fff;font:17px/1.4 'Barlow Condensed',Arial,sans-serif}h1,h2,h3{font-family:Staatliches,Impact,sans-serif;font-weight:400;color:#F8E9D9}button,select,input{font:inherit;padding:8px 10px;margin:3px;border-radius:8px;border:1px solid #46506a;background:#1C2030;color:#fff;max-width:100%}button{background:#F8E9D9;color:#1C2030;font-weight:700;cursor:pointer}button[aria-pressed=true]{background:#FF69AF}section{background:#1C2030;border-radius:14px;padding:12px;margin:12px 0;overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:6px;text-align:left;border-bottom:1px solid #46506a}.bad{color:#FF9CCB}</style>
+<h1>Grand Swiss League announcements</h1><nav id=nav></nav><main id=m></main>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');let D={days:{}},tab=0;
+const T=['Lineups','Day 1','Day 2','Day 3','Overall'];
+const boards=d=>d.boards.map(b=>`<section><h2>${b.b}</h2><table>${b.rows.map(r=>`<tr><td>${r.h}<td>${E(r.u)}<td>${r.p}`).join('')}</table></section>`).join('');
+const houses=(d,full)=>`<section><h2>House table</h2><table><tr><th>Rank<th>House${full?'<th>B1<th>B2<th>B3<th>B4<th>Puzzle':''}<th>Points${d.table.map(r=>`<tr><td>${r.r}<td>${r.h}${full?r.c.map(x=>'<td>'+x).join(''):''}<td>${r.t}`).join('')}</table></section>`;
+function draw(){$('nav').innerHTML=T.map((t,i)=>`<button data-i=${i} aria-pressed=${i==tab}>${t}</button>`).join('');let o='<section>Not published yet.</section>';const L=D.lineups,last=D.days[3]||D.days[2]||D.days[1];
+if(tab==0&&L)o=L.houses.map(h=>`<section><h2>${h.h}</h2><table>${h.l.map(p=>`<tr><td>${E(p.u)}<td>${E(p.n)}<td>${p.r||''}<td>${p.b||'Board not assigned yet'}`).join('')}</table></section>`).join('');
+if(tab>0&&tab<4&&D.days[tab])o=houses(D.days[tab])+boards(D.days[tab]);if(tab==4&&last)o=houses(last,true)+boards(last);$('m').innerHTML=o}
+$('nav').onclick=e=>{if(e.target.dataset.i){tab=+e.target.dataset.i;draw()}};
+(async()=>{try{D=location.search.includes('try')?JSON.parse(localStorage.getItem('gsl-ann'))||D:await(await fetch('../announcements.json?t='+Date.now())).json();D.days=D.days||{}}catch(_){D={days:{}}}draw()})();
+</script></html>
