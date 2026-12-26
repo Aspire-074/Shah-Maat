@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang=en><title>GSL desk</title><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>:root{color-scheme:dark}body{margin:0 auto;max-width:1500px;padding:16px;background:#0B0E17;color:#fff;font:17px/1.4 'Barlow Condensed',Arial,sans-serif}h1,h2,h3{font-family:Staatliches,Impact,sans-serif;font-weight:400;color:#F8E9D9}button,select,input{font:inherit;padding:8px 10px;margin:3px;border-radius:8px;border:1px solid #46506a;background:#1C2030;color:#fff;max-width:100%}button{background:#F8E9D9;color:#1C2030;font-weight:700;cursor:pointer}button[aria-pressed=true]{background:#FF69AF}section{background:#1C2030;border-radius:14px;padding:12px;margin:12px 0;overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:6px;text-align:left;border-bottom:1px solid #46506a}.bad{color:#FF9CCB}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:12px}.ban{background:#8b1e3f;padding:10px;border-radius:10px}</style>
+<h1>GSL desk</h1><div id=login><input id=who placeholder="Your name"><input id=key type=password placeholder="Team password"><input id=id placeholder="Super admin only: Chess.com ID"><button id=go>Log in</button><button id=try>Test without login</button></div><div id=ban></div>
+<p id=msg class=bad role=status></p><nav id=nav></nav><main id=m></main>
+<script>
+const HO='Bandipur Corbett Gir Kanha Kaziranga Namdapha Nallamala Nilgiri Pichavaram Saranda Sundarbans Wayanad'.split(' '),B=['Board 1','Board 2','Board 3','Board 4','Puzzle'],X={w:'White won',b:'Black won',d:'Draw',y:'Bye for White'};
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t,E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),uid=v=>String(v||'').trim().replace(/^.*chess\.com\/member\//i,'').replace(/^@|\/$/g,'').toLowerCase(),house=v=>HO.find(h=>h.toLowerCase()==String(v||'').toLowerCase().replace(/house|[^a-z]/g,''));
+const blank=()=>({p:[],a:{},R:5,cut:'',g:[],inc:[],api:{},quiz:{},pz:{},rating:{},tb:{},order:{},times:{},log:[],pub:{}});
+let D=blank(),role='s',test=false,SK='',WK='',sha,tab=0,rd={},warn={},by='tester',onsite={},banned=[];
+const seg=location.pathname.split('/').filter(Boolean),OWNER=location.hostname.split('.')[0],REPO=seg[0];
+const DESK=`https://api.github.com/repos/${OWNER}/gsl-scores/contents/tournament.json`,PUB=`https://api.github.com/repos/${OWNER}/${REPO}/contents/gsl/announcements.json`;
+// login, same lock.json as the edit page
+const un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt()),te=new TextEncoder;
+async function open1(k,l){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(l.iv)},k,un(l.box)))}
+async function login(){say('Checking');const L=await(await fetch('../lock.json?t='+Date.now())).json(),sid=$('id').value.trim().replace(/^@/,'').replace(/-/g,'_').toLowerCase(),pw=$('key').value.trim();by=$('who').value.trim();if(!by)return say('Write your name.');if(!sid&&!L.a)return say('The team password is not set up yet. The super admin must do that on the edit page.');
+for(const[r,l,id]of[['s',L,sid],['a',L.a,'team']]){if(!l||!id)continue;try{const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(l.salt),iterations:l.n},await crypto.subtle.importKey('raw',te.encode(id+'\n'+pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']),g=await open1(k,l);
+role=r;if(r=='s'){if(!L.s)return say('Set up the gsl-scores team storage on the edit page first.');WK=g;SK=await open1(k,L.s)}else SK=g;await read();return start()}catch(e){if(e.gh)return say('GitHub did not answer: '+e.gh)}}say('The password or ID is not right.')}
+const gh=(u,k,o={})=>fetch(u+(o.method?'':'?t='+Date.now()),{...o,cache:'no-store',headers:{Authorization:'Bearer '+k,Accept:'application/vnd.github+json'}});
+const enc=o=>{let s='';for(const c of te.encode(JSON.stringify(o)))s+=String.fromCharCode(c);return btoa(s)},dec=s=>JSON.parse(new TextDecoder().decode(un(s.replace(/\n/g,''))));
+const clean=()=>D.g=D.g.filter(g=>g.s!=null);
+async function read(){await load0();clean()}
+async function load0(){if(test){try{D={...blank(),...JSON.parse(localStorage.getItem('gsl-t'))}}catch(_){}return}const r=await gh(DESK,SK);if(r.status==404)return;if(!r.ok)throw{gh:r.status};const j=await r.json();sha=j.sha;D={...blank(),...dec(j.content)}}
+let q=Promise.resolve(),busy=0;
+function change(f,what='Updated'){busy++;q=q.then(async()=>{for(let i=0;i<3;i++){f(D);D.log.push({t:Date.now(),by,what});if(test){localStorage.setItem('gsl-t',JSON.stringify(D));return say('Saved in this browser (test mode)')}
+const r=await gh(DESK,SK,{method:'PUT',body:JSON.stringify({message:'Desk update',content:enc(D),sha})});if(r.ok){sha=(await r.json()).content.sha;return say('Saved')}await read()}say('Not saved. Reload and try again.')}).catch(()=>say('Not saved. Check the internet and reload.')).then(()=>{busy--;draw()})}
+function start(){$('login').hidden=true;by=$('who').value.trim()||by;bans();setInterval(bans,6e5);say(test?'Test mode: nothing is shared or live.':'Logged in');draw()}
+$('go').onclick=()=>login().catch(()=>say('Login works only on the website.'));$('try').onclick=async()=>{test=true;await read();start()};
+setInterval(async()=>{if(SK&&!busy&&!/INPUT|SELECT/.test(document.activeElement.tagName)){await read();draw()}},30000);
+// rules
+const name=(h,b)=>(D.a[h]||[])[b]||'';
+const won=g=>g.x=='d'?null:g.x[0]=='b'?g.b:g.x&&g.x!='n'?g.w:'';
+const raw=(h,b)=>{const gs=D.g.filter(g=>g.d==b&&g.x&&(g.w==h||g.b==h));return gs.length?gs.reduce((s,g)=>s+(g.x=='d'?.5:won(g)==h?1:0),0):(D.api[b]||{})[name(h,b)]||0};
+const pen=(h,b)=>D.g.filter(g=>g.d==b).reduce((s,g)=>s+(g.w==h?g.pw||0:g.b==h?g.pb||0:0),0);
+const pts=(h,b)=>Math.max(0,raw(h,b)-pen(h,b));
+const pz=h=>{const z=D.pz[h]||[0,0];return Math.max(0,4*z[0]-z[1])};
+function table(day){return HO.map(h=>{const c=[0,1,2,3].map(b=>b<day*2?pts(h,b)/D.R*20:0);c.push(day>2?pz(h)/4:0);return{h,c:c.map(x=>+x.toFixed(2)),t:+c.reduce((a,x)=>a+x).toFixed(2),tie:(day*2>1?pts(h,1):0)+(day>1?pts(h,2):0),m:D.tb[h]||0}}).sort((a,b)=>b.t-a.t||b.tie-a.tie||b.m-a.m).map((r,i,l)=>({...r,r:l.findIndex(o=>o.t==r.t&&o.tie==r.tie&&o.m==r.m)+1}))}
+function diff(day){const o=[];for(let b=0;b<Math.min(4,day*2);b++)for(const h of HO){const u=name(h,b),a=(D.api[b]||{})[u];if(a!=null&&D.g.some(g=>g.d==b)&&a!=raw(h,b))o.push(`${B[b]}, ${h}: desk and Chess.com differ (Chess.com ${a})`)}
+if(day>2)for(const h of HO){const z=D.quiz[h];if(z&&String(z)!=String(D.pz[h]||''))o.push(`Puzzle, ${h}: desk and quiz CSV differ (CSV ${z[0]} right, ${z[1]} wrong)`)}return o}
+// Chess.com
+const J=async u=>{const r=await fetch('https://api.chess.com/pub/'+u);if(!r.ok)throw r.status;return r.json()};
+async function check(){const out={},rt={},cut=D.cut?Date.parse(D.cut+'T23:59:59+05:30')/1000:Date.now()/1000,from=cut-90*86400;
+for(const h of HO)for(let b=0;b<5;b++){const u=name(h,b);if(!u)continue;say('Checking '+u);try{const s=(await J(`player/${u}/stats`)).chess_blitz||{};rt[u]=(s.last||{}).rating||0;if(b>3)continue;
+const p=await J('player/'+u),r=s.record||{},w=[];if(cut-p.joined<30*86400)w.push('account under 30 days');if((r.win||0)+(r.loss||0)+(r.draw||0)<30)w.push('under 30 Blitz games');
+if(b==1||b==2){let peak=0;for(const m of(await J(`player/${u}/games/archives`)).archives.slice(-5))for(const g of(await J(m.split('/pub/')[1])).games)if(g.rated&&g.time_class=='blitz'&&g.end_time>=from&&g.end_time<=cut){const me=g.white.username.toLowerCase()==u?g.white:g.black;peak=Math.max(peak,me.rating)}
+if(!peak)w.push('no Blitz games in the 90 days');else if(b==1&&(peak<800||peak>1399))w.push(`peak ${peak}, needs 800 to 1399`);else if(b==2&&peak>=800)w.push(`peak ${peak}, needs below 800`)}if(w.length)out[u]=`${h}, ${B[b]}, ${u}: ${w.join(', ')}`}catch(e){out[u]=`${u}: Chess.com did not answer or ID is wrong`}}
+warn=out;change(d=>Object.assign(d.rating,rt));say('Check finished')}
+async function chess(b,link){const id=(/tournament\/(?:live\/)?([\w-]+)/.exec(link)||[])[1];if(!id)return say('Paste a Chess.com tournament link.');try{const o={};for(const r of(await J('tournament/'+id)).rounds)for(const g of(await J(r.split('/pub/')[1])).groups)for(const p of(await J(g.split('/pub/')[1])).players){const u=p.username.toLowerCase();o[u]=Math.max(o[u]||0,p.points)}change(d=>d.api[b]=o)}catch(e){say('Chess.com did not give this result. Upload a CSV instead.')}}
+const csv=t=>t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()).map(l=>l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c=>c.trim().replace(/^"|"$/g,'').replace(/""/g,'"')));
+function load(kind,t){const g=csv(t),h=g.shift().map(x=>x.toLowerCase()),c=(re,no)=>h.findIndex(x=>re.test(x)&&!(no&&no.test(x))),H=c(/house/),U=c(/chess|user/,/mail|rating/);
+if(kind=='m'){if(H<0||U<0)return say('The first row needs House and Chess.com ID.');const p=g.map(r=>({h:house(r[H]),u:uid(r[U]),n:r[c(/name/,/user|house|chess/)]||''})).filter(x=>x.h&&/^[\w-]+$/.test(x.u));change(d=>d.p=p,'Imported master sheet');say(`${p.length} of ${g.length} rows imported`)}
+else if(kind=='q'){const C=c(/correct|right/,/incorrect/),W=c(/wrong|incorrect/);if(H<0||C<0||W<0)return say('Quiz CSV needs House, Correct and Wrong.');const o={};for(const r of g)if(house(r[H]))o[house(r[H])]=[+r[C]||0,+r[W]||0];change(d=>d.quiz=o,'Imported quiz CSV')}
+else{const P=c(/score|point/);if(U<0||P<0)return say('Result CSV needs Username and Points.');const o={};for(const r of g)o[uid(r[U])]=+r[P]||0;const b=+kind.slice(1);change(d=>d.api[b]=o,'Imported result CSV for '+B[b])}}
+const DB={1:[0,1],2:[2,3],3:[4]},R={'':'Result',w:'White won',b:'Black won',d:'Draw',wf:'White won, Black forfeited or walked away',bf:'Black won, White forfeited or walked away',n:'Both absent',y:'Bye for White'};
+const rows=b=>HO.map(h=>({h,u:name(h,b),p:b>3?pz(h):pts(h,b)})).sort((a,c)=>c.p-a.p);
+const when=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'short',timeStyle:'short'});
+const status=k=>!D.pub[k]?'<b class=bad>Not published yet</b>':`<b>Published ${when(D.pub[k])}. ${test?'Test mode only.':onsite[k]>=D.pub[k]?'✅ Live on the website':'⏳ Waiting for the website'}</b>`;
+async function live(){if(test||$('login').hidden!=true)return;try{const s=(await(await fetch('../announcements.json?t='+Date.now())).json()).stamp||{};if(JSON.stringify(s)!=JSON.stringify(onsite)){onsite=s;if(!/INPUT|SELECT/.test(document.activeElement.tagName))draw()}}catch(_){}}
+setInterval(live,20000);
+async function bans(){const out=[];for(const u of new Set(Object.values(D.a).flat().filter(Boolean)))try{const s=(await J('player/'+u)).status||'';if(s.startsWith('closed'))out.push(`${u} (${s})`)}catch(_){}banned=out;$('ban').innerHTML=out.length?`<p class=ban>⚠ Chess.com account closed or banned: ${out.map(E).join(', ')}</p>`:''}
+async function publish(kind,day){let old={},tag;const t=Date.now(),key=kind+day;if(test){try{old=JSON.parse(localStorage.getItem('gsl-ann'))||{}}catch(_){}}
+else{if(role!='s')return say('Only the super admin can publish.');const r=await gh(PUB,WK);if(r.ok){const j=await r.json();old=dec(j.content);tag=j.sha}else if(r.status!=404)return say('GitHub did not answer. Nothing published.')}
+for(const k of['days','live','stamp'])old[k]=old[k]||{};delete old.lineup;old.times=D.times;old.stamp[key]=t;
+if(kind=='P')old.list=HO.map(h=>({h,l:[0,1,2,3,4].filter(b=>name(h,b)).map(b=>{const u=name(h,b),n=(D.p.find(p=>p.u==u)||{}).n||'',day=b<2?1:b<4?2:3;return{u,n,r:D.rating[u]||0,...(D.order[day]?{day,b:B[b]}:{})}}).sort((a,c)=>c.r-a.r)}));
+else{const boards=DB[day].map(b=>({b:B[b],rows:rows(b)}));
+if(kind=='V')old.live[day]={table:table(day),boards};
+else{const bad=[...D.g.filter(g=>DB[day].includes(g.d)&&(g.pw||g.pb||g.note)&&!g.done).map(g=>`${B[g.d]} round ${g.r}, ${g.w} v ${g.b} is not resolved`),...diff(day)];if(bad.length)return say('Cannot publish yet. '+bad.join('. '));if(!confirm(`Publish the final Day ${day} results?`))return;old.days[day]={table:table(day),boards:day>2?[0,1,2,3,4].map(b=>({b:B[b],rows:rows(b)})):boards}}}
+if(test)localStorage.setItem('gsl-ann',JSON.stringify(old));else{const r=await gh(PUB,WK,{method:'PUT',body:JSON.stringify({message:'Publish announcement by '+by,content:enc(old),sha:tag})});if(!r.ok)return say('Publish failed: '+r.status)}
+change(d=>d.pub[key]=t,'Published '+(kind=='P'?'playing list':(kind=='V'?'live scores':'final results')+' for Day '+day))}
+// screens
+const opt=(l,v)=>l.map(([k,t,off])=>`<option value="${E(k)}"${String(k)==String(v)?' selected':''}${off?' disabled':''}>${E(t)}</option>`).join(''),file=(k,t)=>`<label>${t} <input type=file accept=.csv data-f=${k}></label>`,btn=(a,t,on)=>`<button data-a="${a}" aria-pressed=${!!on}>${t}</button>`;
+const round=b=>rd[b]||1;
+const game=(b,r,n)=>D.g.find(g=>g.d==b&&g.r==r&&g.s==n);
+function match(bd,n){const rd=round(bd),g=game(bd,rd,n)||{},used=D.g.filter(o=>o.d==bd&&o.r==rd&&o.s!=n).flatMap(o=>[o.w,o.b]);
+const pick=(f,label)=>`<select data-g="${bd}:${n}:${f}">${opt([['',label],...HO.filter(h=>name(h,bd)).map(h=>[h,`${name(h,bd)} (${h})`,used.includes(h)||h==g[f=='w'?'b':'w']])],g[f])}</select>`;
+const before=g.w&&g.b&&D.g.find(o=>o.d==bd&&o.r<rd&&[o.w,o.b].includes(g.w)&&[o.w,o.b].includes(g.b));
+return`<tr><td>${n+1}<td>${pick('w','White')} v ${pick('b','Black')}${before?`<div class=bad>These two already played in round ${before.r}</div>`:''}<br><select data-g="${bd}:${n}:x">${opt(Object.entries(R),g.x||'')}</select><input type=number step=.5 min=0 data-g="${bd}:${n}:pw" value="${g.pw||''}" placeholder="White penalty" style=width:8em><input type=number step=.5 min=0 data-g="${bd}:${n}:pb" value="${g.pb||''}" placeholder="Black penalty" style=width:8em><input data-g="${bd}:${n}:note" value="${E(g.note)}" placeholder="Note, such as camera off" size=28><label><input type=checkbox data-g="${bd}:${n}:done" ${g.done?'checked':''}> Resolved</label>`}
+const table3=()=>`<section><h3>House table</h3><table>${table(3).map(r=>`<tr><td>${r.r}<td>${r.h}<td>${r.c.join(' + ')}<td>${r.t}<td>${btn('up:'+r.h,'Armageddon winner')}`).join('')}</table></section>`;
+function draw(){if($('login').hidden!=true)return;$('nav').innerHTML=['Players and boards','Day 1','Day 2','Day 3','History'].map((t,i)=>btn('tab:'+i,t,i==tab)).join('');let o='';
+if(tab==4)o=`<section><table>${D.log.slice().reverse().map(l=>`<tr><td>${when(l.t)}<td>${E(l.by)}<td>${E(l.what)}`).join('')}</table></section>`;
+if(tab==0)o=`<section><h3>Playing list</h3>${[1,2,3].map(d=>`<label><input type=checkbox data-o=${d} ${D.order[d]?'checked':''}> Show Day ${d} board order</label> `).join('')}<br>${btn('P:0','Publish playing list')} ${status('P0')}</section><section>${file('m','Import master sheet')} <label>Eligibility cut-off <input type=date id=cut value="${E(D.cut)}"></label>${btn('check','Check ratings and eligibility')}<p class=bad>${Object.values(warn).map(E).join('<br>')}</p></section><section><table><tr><th>House${B.map(x=>'<th>'+x).join('')}${HO.map(h=>`<tr><td>${h}${B.map((_,i)=>`<td><select data-s="${h}:${i}">${opt([['','Choose'],...D.p.filter(p=>p.h==h).map(p=>[p.u,p.u,(D.a[h]||[]).some((u,j)=>j!=i&&u==p.u)])],name(h,i))}</select>`).join('')}`).join('')}</table></section>`;
+else if(tab<4){const day=tab,names=['Open','Intermediate','Beginner','Female-reserved'];o=`<section><label>Day ${day} start time (India) <input type=datetime-local data-t=${day} value="${E(D.times[day])}"></label></section>`;
+if(day<3)o+=`<div class=two>${DB[day].map(b=>`<section><h3>${B[b]}, ${names[b]}</h3>${Array.from({length:D.R},(_,i)=>btn(`rd:${b}:${i+1}`,'R'+(i+1),i+1==round(b))).join('')}<table>${[0,1,2,3,4,5].map(n=>match(b,n)).join('')}</table><input id=link${b} placeholder="Chess.com tournament link" size=30>${btn('chess:'+b,'Get result')} ${file('r'+b,'or result CSV')}</section>`).join('')}</div><p class=bad>${diff(day).map(E).join('<br>')}</p>`;
+else o+=`<section>${file('q','Quiz result CSV')}<h3>Puzzle (our record)</h3>${HO.map(h=>`<div>${h} ${[0,1].map(i=>`<input type=number min=0 max=20 data-z="${h}:${i}" value="${(D.pz[h]||[])[i]??''}" placeholder=${i?'Wrong':'Right'}>`).join('')} ${pz(h)}</div>`).join('')}<p class=bad>${diff(3).map(E).join('<br>')}</p></section>`+table3();
+o+=`<section>${btn('V:'+day,'Update live scores')} ${status('V'+day)}<br>${btn('F:'+day,'Publish final Day '+day+' results')} ${status('F'+day)}</section>`}
+$('m').innerHTML=o}
+document.onclick=e=>{const a=e.target.dataset.a;if(!a)return;const[k,v,x]=a.split(':');
+if(k=='tab'){tab=+v;draw()}if(k=='rd'){rd[v]=+x;draw()}
+if(k=='check')check();if(k=='chess')chess(+v,$('link'+v).value);if('PVF'.includes(k))publish(k,+v).catch(()=>say('Publish failed.'));if(k=='up')change(d=>d.tb[v]=Math.max(0,...Object.values(d.tb))+1,'Armageddon winner: '+v)};
+document.onchange=e=>{const t=e.target,v=t.value,c=t.checked;if(t.dataset.f&&t.files[0]){const k=t.dataset.f;t.files[0].text().then(x=>load(k,x))}
+if(t.dataset.o){const d0=t.dataset.o;change(d=>d.order[d0]=c,`Day ${d0} board order ${c?'on':'off'}`)}
+if(t.dataset.s){const[h,i]=t.dataset.s.split(':');change(d=>{d.a[h]=d.a[h]||['','','','',''];d.a[h][i]=v},`${h} ${B[i]}: ${v||'cleared'}`);bans()}
+if(t.dataset.z){const[h,i]=t.dataset.z.split(':');change(d=>{d.pz[h]=d.pz[h]||[0,0];d.pz[h][i]=Math.max(0,Math.min(20,+v||0))},`Puzzle ${h} ${i==0?'right':'wrong'}: ${v}`)}
+if(t.dataset.g){const[B0,n,f]=t.dataset.g.split(':'),b=+B0,r=round(b);change(d=>{let g=d.g.find(g=>g.d==b&&g.r==r&&g.s==+n);if(!g){g={d:b,r,s:+n,w:'',b:'',x:''};d.g.push(g)}g[f]=f=='done'?c:f=='pw'||f=='pb'?Math.max(0,+v||0):v;if(f!='done')g.done=false},`${B[b]} round ${r} row ${+n+1}: ${f} = ${f=='done'?c:v}`)}
+if(t.dataset.t)change(d=>d.times[t.dataset.t]=v);if(t.id=='cut')change(d=>d.cut=v)};
+</script></html>

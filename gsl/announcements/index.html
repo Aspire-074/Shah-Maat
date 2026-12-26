@@ -1,13 +1,28 @@
-<!DOCTYPE html><html lang=en><title>GSL announcements</title><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><style>:root{color-scheme:dark}body{margin:0 auto;max-width:1100px;padding:16px;background:#0B0E17;color:#fff;font:17px/1.4 'Barlow Condensed',Arial,sans-serif}h1,h2,h3{font-family:Staatliches,Impact,sans-serif;font-weight:400;color:#F8E9D9}button,select,input{font:inherit;padding:8px 10px;margin:3px;border-radius:8px;border:1px solid #46506a;background:#1C2030;color:#fff;max-width:100%}button{background:#F8E9D9;color:#1C2030;font-weight:700;cursor:pointer}button[aria-pressed=true]{background:#FF69AF}section{background:#1C2030;border-radius:14px;padding:12px;margin:12px 0;overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:6px;text-align:left;border-bottom:1px solid #46506a}.bad{color:#FF9CCB}</style>
-<h1>Grand Swiss League announcements</h1><nav id=nav></nav><main id=m></main>
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GSL announcements</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Staatliches&display=swap" rel=stylesheet>
+<style>body{margin:0;background:#0B0E17 url(../mail/images/bg-map.png) top/560px;color:#fff;font:500 18px/1.35 'Barlow Condensed',Arial,sans-serif}main,header,nav{max-width:760px;margin:0 auto;padding:0 14px}header{text-align:center}header img{max-width:100%;height:auto}h2,h3{font:400 30px/1 Staatliches,Impact,sans-serif;color:#F8E9D9;margin:0 0 10px}h3{font-size:23px;margin-top:14px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:18px;background:linear-gradient(#F8E9D9,#F8E9D9) center 15px/75% 5px no-repeat}nav button{background:none;border:0;color:#fff;font:400 23px Staatliches,Impact,sans-serif;cursor:pointer}nav button:before{content:'';display:block;width:24px;height:24px;margin:0 auto 8px;border-radius:50%;background:#0B0E17;border:6px solid #F8E9D9}nav button[aria-pressed=true]:before{background:#FF69AF}
+section{background:#1C2030;border:3px solid #F8E9D9;border-radius:16px;padding:14px;margin:0 0 16px;overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:1px solid #46506a}.live h2{color:#FF69AF}i{display:inline-block;width:34px;height:34px;border-radius:50%;background-size:105px;vertical-align:middle;margin-right:8px}</style>
+<header><img src=../mail/images/hero-title.png alt="Grand Swiss League" width=420><img src=../mail/images/train.gif alt="" width=560></header><nav id=nav></nav><main id=m></main>
 <script>
-const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');let D={days:{}},tab=0;
-const T=['Lineups','Day 1','Day 2','Day 3','Overall'];
-const boards=d=>d.boards.map(b=>`<section><h2>${b.b}</h2><table>${b.rows.map(r=>`<tr><td>${r.h}<td>${E(r.u)}<td>${r.p}`).join('')}</table></section>`).join('');
-const houses=(d,full)=>`<section><h2>House table</h2><table><tr><th>Rank<th>House${full?'<th>B1<th>B2<th>B3<th>B4<th>Puzzle':''}<th>Points${d.table.map(r=>`<tr><td>${r.r}<td>${r.h}${full?r.c.map(x=>'<td>'+x).join(''):''}<td>${r.t}`).join('')}</table></section>`;
-function draw(){$('nav').innerHTML=T.map((t,i)=>`<button data-i=${i} aria-pressed=${i==tab}>${t}</button>`).join('');let o='<section>Not published yet.</section>';const L=D.lineups,last=D.days[3]||D.days[2]||D.days[1];
-if(tab==0&&L)o=L.houses.map(h=>`<section><h2>${h.h}</h2><table>${h.l.map(p=>`<tr><td>${E(p.u)}<td>${E(p.n)}<td>${p.r||''}<td>${p.b||'Board not assigned yet'}`).join('')}</table></section>`).join('');
-if(tab>0&&tab<4&&D.days[tab])o=houses(D.days[tab])+boards(D.days[tab]);if(tab==4&&last)o=houses(last,true)+boards(last);$('m').innerHTML=o}
-$('nav').onclick=e=>{if(e.target.dataset.i){tab=+e.target.dataset.i;draw()}};
-(async()=>{try{D=location.search.includes('try')?JSON.parse(localStorage.getItem('gsl-ann'))||D:await(await fetch('../announcements.json?t='+Date.now())).json();D.days=D.days||{}}catch(_){D={days:{}}}draw()})();
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');let D={},tab=0,picked=false;
+const at=n=>Date.parse(((D.times||{})[n]||'')+'+05:30'),on=n=>Date.now()>=at(n)&&Date.now()<at(n)+108e5&&!(D.days||{})[n];
+// logos: pages 3 and 4 of the Canva file, saved here as page3.png and page4.png
+const L1='Kanha Bandipur Nallamala Namdapha Sundarbans Saranda'.split(' '),L2='Kaziranga Nilgiri Gir Corbett Pichavaram Wayanad'.split(' ');
+const logo=h=>{const a=L1.indexOf(h),k=a<0?L2.indexOf(h):a,x=(a<0?[72,219,370]:[75,220,372])[k%3],y=k<3?111:299;return`<i style="background-image:url(page${a<0?4:3}.png);background-position:${-(x-72)*.2345}px ${-(y-72)*.2345}px"></i>`};
+const table=(d,full)=>`<h3>House table</h3><table><tr><th>Rank<th>House${full?'<th>B1<th>B2<th>B3<th>B4<th>Puzzle':''}<th>Points${d.table.map(r=>`<tr><td>${r.r}<td>${logo(r.h)}${r.h}${full?r.c.map(x=>'<td>'+x).join(''):''}<td>${r.t}`).join('')}</table>`;
+const boards=d=>d.boards.map(b=>`<h3>${b.b}</h3><table>${b.rows.map(r=>`<tr><td>${r.h}<td>${E(r.u)}<td>${r.p}`).join('')}</table>`).join('');
+const list=(day)=>(D.list||[]).map(h=>{const l=h.l.filter(p=>!day||p.day==day);return l.length?`<h3>${logo(h.h)}${h.h}</h3><table>${l.map(p=>`<tr><td>${E(p.u)}<td>${E(p.n)}<td>${p.r||''}<td>${p.b||'Board not assigned yet'}`).join('')}</table>`:''}).join('');
+function draw(){$('nav').innerHTML=['Playing list','Day 1','Day 2','Day 3','Overall'].map((t,i)=>`<button data-i=${i} aria-pressed=${i==tab}>${t}</button>`).join('');const days=D.days||{};let o='';
+if(tab==0){const x=list();if(x)o=`<section><h2>Playing list</h2>${x}</section>`}
+else if(tab==4){const d=days[3]||days[2]||days[1];if(d)o=`<section><h2>Overall result</h2>${table(d,true)}${boards(d)}</section>`}
+else{const n=tab,F=days[n],V=(D.live||{})[n],when=at(n)?new Date(at(n)).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'',x=list(n);
+const line=x?`<section><h2>Day ${n} lineup</h2>${x}</section>`:'';
+const d=F||V,score=d?`<section class="${on(n)?'live':''}"><h2>${F?`Day ${n} results`:on(n)?'Live now':`Day ${n} scores`}</h2>${table(d)}${boards(d)}</section>`:on(n)?'<section class=live><h2>Live now</h2>Scores will appear here soon.</section>':'';
+const body=F||on(n)?score+line:line+score;o=body?(when?`<p>Starts ${when}</p>`:'')+body:''}
+$('m').innerHTML=o||'<section>Not published yet.</section>'}
+$('nav').onclick=e=>{if(e.target.dataset.i){tab=+e.target.dataset.i;picked=true;draw()}};
+async function get(){try{D=location.search.includes('try')?JSON.parse(localStorage.getItem('gsl-ann'))||{}:await(await fetch('../announcements.json?t='+Date.now())).json()}catch(_){}
+if(!picked){const n=[1,2,3].find(on)||[1,2,3].find(n=>at(n)>Date.now());if(n)tab=n}draw()}
+get();setInterval(get,60000);
 </script></html>
