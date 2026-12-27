@@ -3,7 +3,7 @@
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#F8E9D9;font:600 22px Arial,sans-serif;text-align:center;padding:20px}</style></head><body><p id="p">Opening</p>
 <script>
 // The address of the server. This page sends people there to log in.
-const SERVER='';
+const SERVER='https://gsl.gsl-server.workers.dev';
 const say=t=>document.getElementById('p').textContent=t;
 if(!SERVER)say('The desk is not connected yet.');
 else if(!/[?&]draft/.test(location.search)||!opener)location.replace(SERVER+'/');
