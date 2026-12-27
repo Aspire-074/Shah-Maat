@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="description" content="Statistics of every Grand Swiss League player: results, points round by round and Chess.com ratings."><title>Player statistics | Grand Swiss League</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Staatliches&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#0B0E17;--card:#1C2030;--cream:#F8E9D9;--pink:#FF69AF;--dim:#b9b6bd;--line:#323a52;--st:Staatliches,Impact,sans-serif;
+ /* result colors, checked for colour-blind separation on the dark surfaces. Always shown with W, D or L and a count */
+ --win:#e24d8b;--draw:#338ced;--loss:#d28e05;--rate:#338ced}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#fff;font:500 19px/1.4 'Barlow Condensed',Arial,sans-serif}
+h1,h2,h3{font-family:var(--st);font-weight:400;line-height:.95;margin:0;color:var(--cream)}p{margin:0}a{color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.w{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.top{background:#000 url(../mail/images/bg-map.png) center 30%/620px;border-bottom:6px solid var(--cream)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px}.bar>a{color:var(--cream);font-weight:600;text-underline-offset:4px}
+.brand{--k:1;display:flex;align-items:center;gap:22px}.brand img{display:block;width:auto;height:calc(var(--b)*var(--k))}.brand img+img{padding-left:22px;border-left:2px solid rgba(248,233,217,.22)}.brand [data-k=sm]{--b:76px}.brand [data-k=cc]{--b:38px}.brand [data-k=mz]{--b:57px}
+.find{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding-top:28px}.find label{flex:1;min-width:240px;max-width:460px}.find span{display:block;color:var(--dim);margin-bottom:5px}.find input{width:100%;height:54px;background:var(--ink);border:2px solid #59617c;border-radius:14px;color:#fff;font:600 20px 'Barlow Condensed',Arial;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--cream);color:#000;border:0;border-radius:12px;font:400 24px/1 var(--st);padding:15px 22px 11px;text-decoration:none;cursor:pointer}
+main{display:grid;gap:44px;padding-top:34px!important;padding-bottom:84px!important}main>*{min-width:0}
+/* the player */
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center}.who img{width:132px;height:132px;border-radius:50%;object-fit:cover;background:var(--card);box-shadow:0 0 0 4px var(--cream)}
+.who h1{font-size:clamp(54px,9vw,104px);line-height:.85;color:#fff;overflow-wrap:anywhere}.who p{font-size:22px;margin-top:8px}.who .tag{display:inline-block;background:var(--card);border-radius:9px;padding:6px 12px 4px;font:400 20px/1 var(--st);color:var(--cream);margin:10px 8px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:14px}.tile{background:var(--card);border-radius:18px;padding:16px 18px}.tile b{display:block;font:400 46px/1 var(--st);color:#fff;font-variant-numeric:tabular-nums}.tile span{color:var(--dim);font-size:18px}
+.sec h2{font-size:clamp(32px,4vw,44px);margin-bottom:6px}.sec>p{color:var(--dim);margin-bottom:16px}
+.panel{background:var(--ink);border:2px solid var(--line);border-radius:22px;padding:20px 20px 16px;position:relative}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart svg:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-radius:6px}
+.tip{position:absolute;pointer-events:none;background:var(--cream);color:#000;border-radius:10px;padding:8px 12px 6px;font:600 17px/1.25 'Barlow Condensed',Arial;white-space:nowrap;transform:translate(-50%,calc(-100% - 14px));box-shadow:0 6px 0 -3px var(--pink);z-index:2}.tip b{font:400 21px/1 var(--st);display:block}
+/* results: one chip per round */
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.chip{display:grid;grid-template-columns:auto auto;gap:2px 8px;align-items:center;background:var(--card);border-radius:12px;padding:8px 12px 7px;border-left:6px solid var(--line)}.chip i{font:400 24px/1 var(--st);font-style:normal;grid-row:span 2}.chip small{color:var(--dim);font-size:15px;line-height:1.1}.chip span{font-size:16px;line-height:1.1}
+.chip.W{border-color:var(--win)}.chip.D{border-color:var(--draw)}.chip.L{border-color:var(--loss)}
+/* the split bar: thin, 2px gaps between parts, every part named with its count */
+.split{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin:6px 0 12px}.split i{display:block;height:100%;transform-origin:left}.split.an i{animation:grow .9s cubic-bezier(.2,.7,.3,1) both}.split .W{background:var(--win)}.split .D{background:var(--draw)}.split .L{background:var(--loss)}@keyframes grow{from{transform:scaleX(0)}}
+.key{display:flex;gap:8px 22px;flex-wrap:wrap}.key span{display:inline-flex;align-items:center;gap:8px;font-size:18px}.key i{width:14px;height:14px;border-radius:4px;display:inline-block}
+details{margin-top:12px}summary{cursor:pointer;color:var(--cream);font-weight:600}table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}th{color:var(--dim);font-weight:600;font-size:17px;text-align:left;padding:4px 8px}td{padding:6px 8px;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.em{border:3px dashed var(--line);border-radius:22px;padding:36px 24px;text-align:center}.em p{color:var(--dim);margin-top:8px}
+.src{color:var(--dim);font-size:16px;margin-top:10px}
+/* the list of everyone, when no player is chosen */
+.hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}.ho{background:var(--ink);border:2px solid var(--line);border-radius:22px;padding:16px}.ho header{display:flex;gap:12px;align-items:center;margin-bottom:8px}.ho h3{font-size:28px}.ho img{width:52px;height:52px;border-radius:50%;object-fit:cover}.ho a{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:700}.ho a:hover b{color:var(--pink)}.ho a span{color:var(--dim);font-weight:500}
+@media(max-width:760px){.w{padding-left:16px;padding-right:16px}.brand{--k:.66;gap:13px}.brand img+img{padding-left:13px}.bar{flex-wrap:wrap}.bar>.brand{width:100%;justify-content:space-between}.who{grid-template-columns:minmax(0,1fr)}.who img{width:96px;height:96px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-margazhi.png" alt="Margazhi’27"></div><a href="../announcements/#players">Back to the announcements</a></div></div>
+<form class="w find" id="ff"><label><span>Find a player by username or name</span><input id="q" list="all" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn">Show statistics</button><datalist id="all"></datalist></form>
+<main class="w" id="m"><p class="src">Loading</p></main>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),A=v=>Array.isArray(v)?v:[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,BN=['Open','Intermediate','Beginner','Female-reserved','Puzzle Challenge'],DAY=b=>b>3?3:b>1?2:1;
+const F=(t,o)=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',...o});
+const logo=(h,s=46)=>`<img src="../houses/${encodeURIComponent(String(h).toLowerCase())}.webp" width="${s}" height="${s}" alt="" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;vertical-align:middle">`;
+let D={},U=(new URLSearchParams(location.search).get('u')||'').trim().toLowerCase(),CC=null,drawn=false;
+
+// ---- everything GSL has published about one player ----
+function gsl(u){let me=null;for(const h of A(D.list))for(const p of A(h.l))if(String(p.u).toLowerCase()==u)me={...p,h:h.h};if(!me)return null;
+ const games=[],boards=[];
+ for(const d of[1,2,3]){const s=(D.days||{})[d]||(D.live||{})[d];if(!s)continue;
+  for(const b of A(s.boards)){const row=A(b.rows).find(r=>String(r.u).toLowerCase()==u);if(!row)continue;boards.push({d,b:b.b,p:row.p,r:row.r,final:!!(D.days||{})[d],of:A(b.rows).length});
+   const who=h=>(A(b.rows).find(r=>r.h==h)||{}).u||'';
+   for(const rd of A(b.rounds))for(const g of A(rd.g)){if(g.w!=row.h&&g.b!=row.h)continue;const white=g.w==row.h,x=String(g.x||'');
+    // a result word for this player. Byes and forfeits count as the server counts them
+    let res=!x?'':x=='d'?'D':x=='n'?'L':x=='y'?(white?'W':''):(x[0]=='w')==white?'W':'L';
+    games.push({d,b:b.b,r:rd.r,white,opp:white?g.b:g.w,oppU:white?who(g.b):who(g.w),x,res,pts:res=='W'?1:res=='D'?.5:0})}}}
+ return{me,games:games.filter(g=>g.res),boards}}
+// ---- Chess.com public data. Only read when someone opens a player ----
+const cc=async p=>{const r=await fetch('https://api.chess.com/pub/'+p);if(!r.ok)throw r.status;return r.json()};
+async function chess(u){try{const st=await cc(`player/${u}/stats`);let pts=[];try{const ar=A((await cc(`player/${u}/games/archives`)).archives).slice(-3),from=Date.now()/1e3-90*864e2;
+  for(const m of ar){const g=A((await cc(m.split('/pub/')[1])).games);for(const x of g)if(x.rated&&x.time_class=='blitz'&&x.end_time>=from){const s=String(x.white.username).toLowerCase()==u?x.white:x.black;pts.push({t:x.end_time*1e3,y:s.rating,res:s.result})}}}catch(_){}
+  pts.sort((a,b)=>a.t-b.t);return{st,pts}}catch(e){return{err:e==404?'gone':'down'}}}
+
+// ---- a line chart with a crosshair and tooltip. One series, so no legend ----
+function line(el,pts,o){const W=Math.max(300,Math.round(el.clientWidth||800)),H=W<560?220:260,L=46,R=16,T=14,B=34,ys=pts.map(p=>p.y),lo0=o.min??Math.min(...ys),hi0=Math.max(...ys),tk=o.ticks(lo0,hi0==lo0?lo0+1:hi0),lo=Math.min(lo0,tk[0]),hi=Math.max(hi0==lo0?lo0+1:hi0,tk[tk.length-1]),
+ X=i=>L+(pts.length<2?(W-L-R)/2:i*(W-L-R)/(pts.length-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${E(o.label)}" tabindex="0">${tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#323a52" stroke-width="1"/><text x="${L-10}" y="${Y(v)+5}" text-anchor="end" fill="#b9b6bd" font-size="15" font-family="Barlow Condensed,Arial">${E(o.fy(v))}</text>`).join('')}
+  ${o.xs(pts).map(([i,t])=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="#b9b6bd" font-size="15" font-family="Barlow Condensed,Arial">${E(t)}</text>`).join('')}
+  <path class="ln" d="${d}" fill="none" stroke="${o.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  ${pts.length<=40?pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4.5" fill="${o.color}" stroke="#0B0E17" stroke-width="2"/>`).join(''):''}
+  <line class="x" y1="${T}" y2="${H-B}" stroke="#F8E9D9" stroke-width="1" opacity="0"/><circle class="dot" r="6.5" fill="${o.color}" stroke="#F8E9D9" stroke-width="2.5" opacity="0"/><rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/></svg><div class="tip" hidden></div>`;
+ const s=el.querySelector('svg'),tip=el.querySelector('.tip'),xl=s.querySelector('.x'),dot=s.querySelector('.dot');let at=-1;
+ if(!calm&&o.anim){const p=s.querySelector('.ln'),n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=n;p.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:1300,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'});s.querySelectorAll('circle:not(.dot)').forEach((c,i)=>c.animate([{opacity:0},{opacity:1}],{duration:300,delay:300+i*(900/pts.length),fill:'backwards'}))}
+ const show=i=>{at=Math.max(0,Math.min(pts.length-1,i));const p=pts[at],k=s.getBoundingClientRect().width/W;xl.setAttribute('x1',X(at));xl.setAttribute('x2',X(at));xl.setAttribute('opacity',.5);dot.setAttribute('cx',X(at));dot.setAttribute('cy',Y(p.y));dot.setAttribute('opacity',1);tip.hidden=false;tip.innerHTML=o.tip(p);tip.style.left=Math.min(Math.max(X(at)*k,70),s.getBoundingClientRect().width-70)+'px';tip.style.top=Y(p.y)*k+'px'};
+ const hide=()=>{at=-1;tip.hidden=true;xl.setAttribute('opacity',0);dot.setAttribute('opacity',0)};
+ s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let b=0,bd=1e9;pts.forEach((p,i)=>{const dd=Math.abs(X(i)-x);if(dd<bd){bd=dd;b=i}});show(b)});s.addEventListener('pointerleave',hide);s.addEventListener('blur',hide);
+ s.addEventListener('keydown',e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();show(at<0?0:at+(e.key=='ArrowRight'?1:-1))}else if(e.key=='Escape')hide()})}
+// gridline values from a round number at or below the lowest point to one at or above the highest, so the line never leaves the grid
+const nice=(lo,hi,n=4)=>{const s=Math.pow(10,Math.floor(Math.log10((hi-lo)/n||1))),st=[1,2,2.5,5,10].map(m=>m*s).find(m=>(hi-lo)/m<=n)||s*10,o=[];for(let v=Math.floor(lo/st)*st;v<hi+st-1e-9;v+=st)o.push(+v.toFixed(2));return o};
+const split=(w,d,l,an)=>{const n=w+d+l;return n?`<div class="split${an?' an':''}" role="img" aria-label="${w} won, ${d} drawn, ${l} lost">${[['W',w],['D',d],['L',l]].filter(x=>x[1]).map(([k,v],i)=>`<i class="${k}" style="width:${v/n*100}%;animation-delay:${i*120}ms"></i>`).join('')}</div><div class="key"><span><i style="background:var(--win)"></i>W, won ${w}</span><span><i style="background:var(--draw)"></i>D, drawn ${d}</span><span><i style="background:var(--loss)"></i>L, lost ${l}</span></div>`:''};
+const none=(t,s)=>`<section class="em"><h2>${t}</h2><p>${s}</p></section>`;
+
+// ---- the page ----
+function everyone(){return`<section class="sec"><h2>Pick a player</h2><p>Every player of the 12 Houses. Open one to see their games and ratings.</p><div class="hs">${A(D.list).map(h=>`<article class="ho"><header>${logo(h.h,52)}<h3>${E(h.h)}</h3></header>${A(h.l).map(p=>`<a href="?u=${encodeURIComponent(p.u)}"><b>${E(p.u)}${p.n?` <span>${E(p.n)}</span>`:''}</b><span>${p.r?E(p.r):''}</span></a>`).join('')}</article>`).join('')}</div></section>`}
+function gslPart(g){const{me,games,boards}=g,w=games.filter(x=>x.res=='W').length,dr=games.filter(x=>x.res=='D').length,l=games.filter(x=>x.res=='L').length,b=boards.find(x=>x.b<4)||boards[0],pz=boards.find(x=>x.b>3);
+ const tiles=[b&&b.b<4?[b.p,`board points, ${BN[b.b]}`]:null,b&&b.b<4?[`${b.r} of ${b.of}`,b.final?'final rank on the board':'rank on the board so far']:null,games.length?[games.length,'games played']:null,games.length?[Math.round((w+dr/2)/games.length*100)+'%','score']:null,pz?[pz.p,'puzzle points']:null].filter(Boolean);
+ let o=tiles.length?`<section class="tiles">${tiles.map(([v,t])=>`<div class="tile"><b>${E(v)}</b><span>${E(t)}</span></div>`).join('')}</section>`:'';
+ if(!games.length)return o+none('No games yet',b&&b.b>3?'This player plays the Puzzle Challenge, so there are no games to show.':'Games show up here as soon as the first results are published.');
+ return o+`<section class="sec"><h2>Points round by round</h2><p>Points added up after each round: 1 for a win, half for a draw.</p><div class="panel"><div class="chart" id="c1"></div>
+  <div class="strip">${games.map(x=>`<div class="chip ${x.res}"><i>${x.res}</i><small>Round ${x.r}, ${x.white?'White':'Black'}</small><span>v ${x.opp?E(x.oppU||x.opp):'bye'}</span></div>`).join('')}</div>
+  <details><summary>Show as a table</summary><table><tr><th>Round</th><th>Colour</th><th>Opponent</th><th>House</th><th>Result</th><th>Points so far</th></tr>${games.map((x,i)=>`<tr><td>${x.r}</td><td>${x.white?'White':'Black'}</td><td>${E(x.oppU||'-')}</td><td>${E(x.opp||'bye')}</td><td>${{W:'Won',D:'Drawn',L:'Lost'}[x.res]}</td><td>${games.slice(0,i+1).reduce((s,y)=>s+y.pts,0)}</td></tr>`).join('')}</table></details></div></section>
+  <section class="sec"><h2>Results in GSL</h2><div class="panel">${split(w,dr,l,once('s1'))}</div><p class="src">From the results published by GSL. Board points can differ from the game total when a penalty was given.</p></section>`}
+function ccPart(){if(!CC)return`<section class="sec"><h2>On Chess.com</h2><div class="panel"><p class="src" style="margin:0">Asking Chess.com</p></div></section>`;
+ if(CC.err)return`<section class="sec"><h2>On Chess.com</h2>${none(CC.err=='gone'?'Not found on Chess.com':'Chess.com did not answer',CC.err=='gone'?'This username has no public Chess.com profile.':'Try again in a minute.')}</section>`;
+ const st=CC.st||{},bz=st.chess_blitz||{},rc=bz.record||{},t=[['Blitz now',(bz.last||{}).rating],['Best Blitz',(bz.best||{}).rating],['Rapid now',((st.chess_rapid||{}).last||{}).rating],['Bullet now',((st.chess_bullet||{}).last||{}).rating]].filter(x=>x[1]);
+ return`<section class="sec"><h2>On Chess.com</h2><p>Read live from the public Chess.com profile of <a href="https://www.chess.com/member/${encodeURIComponent(U)}" target="_blank" rel="noopener noreferrer">${E(U)}</a>.</p>${t.length?`<section class="tiles">${t.map(([k,v])=>`<div class="tile"><b>${E(v)}</b><span>${k}</span></div>`).join('')}</section>`:''}</section>
+  <section class="sec"><h2>Blitz rating, last 90 days</h2><p>${CC.pts.length?`${CC.pts.length} rated Blitz games.`:'No rated Blitz games in the last 90 days.'}</p>${CC.pts.length?`<div class="panel"><div class="chart" id="c2"></div><details><summary>Show as a table</summary><table><tr><th>Date</th><th>Rating after the game</th></tr>${CC.pts.slice().reverse().slice(0,60).map(p=>`<tr><td>${F(p.t,{day:'numeric',month:'short',year:'numeric'})}</td><td>${p.y}</td></tr>`).join('')}</table></details></div>`:''}</section>
+  ${(rc.win||rc.loss||rc.draw)?`<section class="sec"><h2>All Blitz games on Chess.com</h2><div class="panel">${split(rc.win||0,rc.draw||0,rc.loss||0,once('s2'))}</div></section>`:''}`}
+// each chart draws itself in once per player, not again when more data arrives
+const played=new Set(),once=k=>!played.has(k+U)&&played.add(k+U);
+function draw(anim){const g=U&&gsl(U);$('all').innerHTML=A(D.list).flatMap(h=>A(h.l).map(p=>`<option value="${E(p.u)}">${E(p.n||'')} ${E(h.h)}</option>`)).join('');
+ if(!U){document.title='Player statistics | Grand Swiss League';$('m').innerHTML=A(D.list).length?everyone():none('Players are on the way','Player statistics open once the player list is published.');return}
+ if(!g){$('m').innerHTML=none('Not in the player list',`${E(U)} is not a GSL player, or the list is not published yet.`)+(A(D.list).length?everyone():'');return}
+ document.title=`${g.me.u} | GSL player statistics`;const b=g.boards[0];
+ $('m').innerHTML=`<section class="who">${logo(g.me.h,132).replace(/style="[^"]*"/,'')}<div><h1>${E(g.me.u)}</h1>${g.me.n?`<p>${E(g.me.n)}</p>`:''}<span class="tag">${E(g.me.h)}</span>${b?`<span class="tag">${b.b>3?'Puzzle Challenge':`Board ${b.b+1}, ${BN[b.b]}`}</span><span class="tag">Day ${DAY(b.b)}</span>`:''}${g.me.r?`<span class="tag">Rating checked by GSL: ${E(g.me.r)}</span>`:''}</div></section>${gslPart(g)}${ccPart()}`;
+ if($('c1')){let s=0;const pts=g.games.map(x=>({...x,y:s+=x.pts}));line($('c1'),pts,{label:'Points after each round',color:'#FF69AF',min:0,anim:once('c1'),ticks:(lo,hi)=>{const top=Math.max(1,Math.ceil(hi)),st=top>6?2:1;return Array.from({length:Math.ceil(top/st)+1},(_,i)=>i*st)},fy:v=>v,xs:p=>p.map((x,i)=>[i,'R'+x.r]),tip:p=>`<b>${p.y} after round ${p.r}</b>${{W:'Won',D:'Drew',L:'Lost'}[p.res]} as ${p.white?'White':'Black'} v ${E(p.oppU||p.opp||'bye')}`})}
+ if($('c2')){const p=CC.pts,step=Math.max(1,Math.round(p.length/5));line($('c2'),p,{label:'Blitz rating after each game',color:'#338ced',anim:once('c2'),ticks:(lo,hi)=>nice(lo,hi),fy:v=>v,xs:q=>q.map((x,i)=>[i,F(x.t,{day:'numeric',month:'short'})]).filter((_,i)=>i%step==0),tip:x=>`<b>${x.y}</b>${F(x.t,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`})}}
+let last='';async function get(){try{const r=await fetch('../announcements.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();if(t==last)return;last=t;D=JSON.parse(t)||{};draw(!drawn);drawn=true}catch(_){if(!drawn)$('m').innerHTML=none('This did not load','Check your internet. The page tries again by itself.')}}
+const seen=new Map();
+async function open(u){U=u;CC=seen.get(u)||null;history.replaceState(null,'',u?'?u='+encodeURIComponent(u):location.pathname);draw(true);if(u&&gsl(u)&&!seen.has(u)){const r=await chess(u);if(!r.err||r.err=='gone')seen.set(u,r);if(U==u){CC=r;draw(true)}}}
+// a username, a Chess.com link or a real name all find the player
+// charts are drawn at their real width, so text stays readable on a phone. Redraw when the width changes
+let rw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth==rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>draw(false),200)});
+$('ff').onsubmit=e=>{e.preventDefault();let v=$('q').value.trim().toLowerCase().replace(/^.*chess\.com\/member\//,'').replace(/^@|\/$/g,'');if(!v)return;
+ if(!gsl(v)){const p=A(D.list).flatMap(h=>A(h.l)).find(p=>String(p.n||'').toLowerCase().includes(v));if(p)v=String(p.u).toLowerCase()}open(v)};
+(async()=>{$('q').value=U;await get();await open(U);setInterval(()=>document.hidden||get(),30000)})();
+</script></body></html>
