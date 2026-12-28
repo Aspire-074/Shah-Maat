@@ -19,7 +19,7 @@ h1,h2,h3{font-family:var(--st);font-weight:400;line-height:.95;margin:0;color:va
 #film .say{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:min(1100px,92vw);text-align:center;z-index:2}#film .say h2{font-size:clamp(40px,6.4vw,88px);line-height:.9;color:#fff}
 #film .plat{position:absolute;left:0;right:0;bottom:0;top:calc(56% + var(--tw)*.112 + 30px);background:#0B0E17;border-top:8px solid var(--cream)}#film .plat:before{content:"";position:absolute;left:0;right:0;top:14px;height:10px;background:repeating-linear-gradient(90deg,var(--pink) 0 18px,transparent 18px 30px);opacity:.8}#film .say p{font-size:clamp(21px,3vw,32px);margin-top:12px;color:var(--cream)}
 #film .skip{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:3;background:none;color:var(--cream);border:2px solid var(--cream);border-radius:12px;padding:10px 20px 7px;font:400 22px/1 var(--st)}
-#hall{position:fixed;left:50%;top:22px;z-index:55;transform:translateX(-50%);background:var(--cream);color:#000;border-radius:14px;padding:14px 26px 10px;font:400 clamp(24px,3.4vw,36px)/1 var(--st);white-space:nowrap;box-shadow:0 10px 0 -4px var(--pink);transition:opacity .5s,transform .5s var(--ease)}#hall.out{opacity:0;transform:translate(-50%,-30px)}
+#hall{position:fixed;left:50%;top:112px;z-index:55;transform:translateX(-50%);background:var(--cream);color:#000;border-radius:14px;padding:14px 26px 10px;font:400 clamp(24px,3.4vw,36px)/1 var(--st);white-space:nowrap;box-shadow:0 10px 0 -4px var(--pink);transition:opacity .5s,transform .5s var(--ease)}#hall.out{opacity:0;transform:translate(-50%,-30px)}
 #pre{position:sticky;top:0;z-index:6;background:var(--pink);color:#000;text-align:center;font-weight:700;padding:8px}
 /* top bar and hero */
 .top{position:relative;display:flex;flex-direction:column;min-height:calc(100vh - 92px);min-height:calc(100svh - 92px);scroll-snap-align:start;background:#000 url(../mail/images/bg-map.png) center 30%/620px}.top .bar,.top .hero{width:100%}.top .hero{flex:1}
@@ -71,7 +71,7 @@ footer .rule{width:100%;height:2px;background:var(--line)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="doors" aria-hidden="true"><div class="door" id="dl"></div><div class="door" id="dr"></div></div>
-<script>if(parent!=window&&/[?&]in=1/.test(location.search)&&!/ng=1/.test(location.search))document.body.className='shut'</script>
+<script>if(parent!=window&&/[?&]in=1/.test(location.search)&&!/ng=1/.test(location.search)||/[?&]from=ride/.test(location.search))document.body.className='shut'</script>
 <div id="film" role="dialog" aria-label="Welcome ride to the playing hall">
  <div class="world" aria-hidden="true"><div class="lamp"></div><div class="sign" style="left:calc(50vw + 1500px)">Selection Arena</div><div class="sign" style="left:calc(50vw + 3400px)">House teams</div><div class="sign end" style="left:calc(50vw + 6000px)">Playing hall</div></div>
  <div class="rail" aria-hidden="true"></div><div class="plat" aria-hidden="true"></div>
@@ -79,7 +79,7 @@ footer .rule{width:100%;height:2px;background:var(--line)}
  <div class="say"><h2>Welcome aboard !!</h2><p>12 Houses. 3 days. One champion.</p></div>
  <button type="button" class="skip">Skip the ride</button>
 </div>
-<script>try{if(!/[?&](in|nofilm)=1/.test(location.search)&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(performance.getEntriesByType('navigation')[0]||{}).type!='back_forward'&&((performance.getEntriesByType('navigation')[0]||{}).type=='reload'||!/\/(player|watch)\//.test(document.referrer)))document.getElementById('film').classList.add('show')}catch(_){}</script>
+<script>try{if(!/[?&]((in|nofilm)=1|from=ride)/.test(location.search)&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(performance.getEntriesByType('navigation')[0]||{}).type!='back_forward'&&((performance.getEntriesByType('navigation')[0]||{}).type=='reload'||!/\/(player|watch)\//.test(document.referrer)))document.getElementById('film').classList.add('show')}catch(_){}</script>
 <div id="pre" hidden>Preview. Only you can see this.</div>
 <div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-margazhi.png" alt="Paradox in Margazhi’27"></div><div><button type="button" class="sw" id="sw" role="switch" aria-checked="true">Gates<i></i></button><a class="tk" id="tk" href="../" data-gate>Get your ticket</a></div></div>
 <div class="w hero"><h1><b id="w1">Grand Swiss</b> <span id="w2">League</span></h1><div class="dep"><div id="dep"></div><div class="cd" id="cd"></div></div></div></div>
@@ -88,7 +88,7 @@ footer .rule{width:100%;height:2px;background:var(--line)}
 <footer><div class="w"><div id="fh" style="width:100%"><h2 id="w4" style="margin-bottom:26px">These 12 Houses are participating</h2><ul class="hl" id="hl"></ul></div><div class="rule" aria-hidden="true"></div><div class="brand big"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-margazhi-full.svg" alt="Paradox in Margazhi"></div><a class="btn" id="w5" href="../" data-gate>Get your GSL ticket</a></div></footer>
 <script>
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),A=v=>Array.isArray(v)?v:[],BN=['Open','Intermediate','Beginner','Female-reserved','Puzzle Challenge'],DB={1:[0,1],2:[2,3],3:[4]},TABS=['Players','Day 1','Day 2','Day 3','Overall'],HASH=['players','day1','day2','day3','overall'];
-const Q=new URLSearchParams(location.search),PRE=Q.has('pre'),IN=Q.has('in')&&parent!=window,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));let D={},SET={day1:'2027-01-21T17:00',hours:3},tab=HASH.indexOf(location.hash.slice(1)),shown='',rsel={},find='',gatesOn=!Q.has('ng'),moving=false;
+const Q=new URLSearchParams(location.search),PRE=Q.has('pre'),IN=Q.has('in')&&parent!=window,RIDE=Q.get('from')=='ride',calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));let MATCH='',D={},SET={day1:'2027-01-21T17:00',hours:3},tab=HASH.indexOf(location.hash.slice(1)),shown='',rsel={},find='',gatesOn=!Q.has('ng'),moving=false;
 const at=d=>Date.parse(((D.times||{})[d]||new Date(Date.parse(SET.day1+'Z')+(d-1)*864e5).toISOString().slice(0,16))+'+05:30'),end=d=>at(d)+(+D.hours||SET.hours)*36e5,done=d=>(D.days||{})[d],on=d=>Date.now()>=at(d)&&Date.now()<end(d)&&!done(d);
 const F=(t,o)=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',...o}),hr=t=>F(t,{hour:'numeric',minute:'2-digit'}).replace(/am|pm/,x=>x.toUpperCase());
 const pl=u=>`<a class="pa" href="../player/?u=${encodeURIComponent(u)}">${E(u)}</a>`;const logo=(h,s=46,alt='')=>`<img class="lg" src="../houses/${encodeURIComponent(String(h).toLowerCase())}.webp" width="${s}" height="${s}" alt="${E(alt)}">`,web=u=>/^https:\/\//.test(u||'');
@@ -101,7 +101,7 @@ const bh=b=>b>3?`<h3>${BN[4]}</h3>`:`<p class="nm">Board ${+b+1}</p><h3>${BN[b]|
 function castDay(d){const c=D.cast||{},y=web(c[String(d)])?c[String(d)]:'',l=on(d),f=done(d);
  const yt=y?`<a class="btn" href="${E(y)}" target="_blank" rel="noopener noreferrer"><i></i>Watch on YouTube</a>`:'<button type="button" class="btn" disabled><i></i>Watch on YouTube</button>';
  const site=`<a class="btn" href="${E(web(c.web)?c.web:'../watch/')}"${IN?' target="_blank" rel="noopener"':''}><i></i>Watch on Website</a>`;
- return`<section class="cast${y||d==3?' go':''}"><div><h2>Live broadcast, Day ${d}</h2><p>${f?`Day ${d} is over.`:l?'The match is on right now.':`Starts ${F(at(d),{weekday:'long',day:'numeric',month:'long'})} at ${hr(at(d))}.${y||d==3?'':' The link comes soon.'}`}</p></div><div class="pair">${d==3?site+yt:yt}</div></section>`}
+ return`<section class="cast${y||d==3||l&&MATCH?' go':''}"><div><h2>Live broadcast, Day ${d}</h2><p>${f?`Day ${d} is over.`:l?'The match is on right now.':`Starts ${F(at(d),{weekday:'long',day:'numeric',month:'long'})} at ${hr(at(d))}.${y||d==3?'':' The link comes soon.'}`}</p></div><div class="pair">${l&&MATCH?`<a class="btn" href="${E(MATCH)}" target="_blank" rel="noopener noreferrer">Go to the match</a>`:''}${d==3?site+yt:yt}</div></section>`}
 /* the look the desk sets: logo sizes, the House logos at the bottom, the welcome words */
 const PAGE0={film:true,hello1:'Welcome aboard !!',hello2:'12 Houses. 3 days. One champion.',hello3:'Next stop, the playing hall',hello4:'Welcome to the playing hall',houses:true,sm:100,cc:100,mz:100,title1:'Grand Swiss',title2:'League',datesH:'Important dates',housesH:'These 12 Houses are participating',ticket:'Get your GSL ticket',sign1:'Selection Arena',sign2:'House teams',sign3:'Playing hall',skip:'Skip the ride'},PG=()=>({...PAGE0,...(D.page||{})});
 const HOUSES='Bandipur Corbett Gir Kanha Kaziranga Nallamala Namdapha Nilgiri Pichavaram Saranda Sundarbans Wayanad'.split(' ');
@@ -144,6 +144,7 @@ let last='';async function get(){let d=null;if(FR)d=await sent;else if(PRE){try{
  else if(!last){last='x';if(tab<0)tab=1;draw();$('m').innerHTML=none('This did not load','Check your internet. The page tries again by itself.')}}
 /* the welcome ride. The car rolls in, the world moves past it, it stops at the playing hall, and the train doors open on this page.
    It plays on every visit and refresh. Skip, Escape or a click anywhere ends it at once */
+async function greet(x){if(!x)return;const t=document.createElement('div');t.id='hall';t.setAttribute('role','status');t.textContent=x;t.className='out';document.body.append(t);await wait(30);t.classList.remove('out');await wait(2600);t.classList.add('out');await wait(600);t.remove()}
 async function film(){const f=$('film');if(!f.classList.contains('show'))return;
  if(PG().film===false){f.remove();return}
  const s=f.querySelector('.say'),h=s.querySelector('h2'),p=s.querySelector('p'),T=[];let over=false;
@@ -154,9 +155,9 @@ async function film(){const f=$('film');if(!f.classList.contains('show'))return;
  T.push(setTimeout(()=>say(P.hello3,''),2900));
  const end=async quick=>{if(over)return;over=true;T.forEach(clearTimeout);removeEventListener('keydown',key);
   if(!quick){document.body.classList.add('shut');await wait(720)}f.remove();if(!quick){await wait(200);document.body.classList.remove('shut');await wait(450)}
-  if(P.hello4){const t=document.createElement('div');t.id='hall';t.setAttribute('role','status');t.textContent=P.hello4;t.className='out';document.body.append(t);await wait(30);t.classList.remove('out');await wait(2600);t.classList.add('out');await wait(600);t.remove()}};
+  greet(P.hello4)};
  const key=e=>{if(e.key=='Escape')end(true)};addEventListener('keydown',key);f.addEventListener('click',()=>end(true));
  ride.finished.then(()=>wait(650)).then(()=>end(false))}
-(async()=>{$('pre').hidden=!PRE;try{const r=await fetch('../settings.json?t='+Date.now());if(r.ok){const s=await r.json();if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.day1))SET={day1:s.day1,hours:+s.hours||3}}}catch(_){}
- $('sw').setAttribute('aria-checked',gatesOn);if(IN)$('tk').textContent='Back to the ride';const g=get();await(FR?g:Promise.race([g,wait(1200)]));film();await g;if(IN){parent.postMessage({gsl:'in'},location.origin);await wait(calm?0:200);document.body.classList.remove('shut')}setInterval(()=>document.hidden||get(),30000);setInterval(tick,1000)})();
+(async()=>{$('pre').hidden=!PRE;try{const r=await fetch('../settings.json?t='+Date.now());if(r.ok){const s=await r.json();if(web(s.match))MATCH=s.match;if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.day1))SET={day1:s.day1,hours:+s.hours||3}}}catch(_){}
+ $('sw').setAttribute('aria-checked',gatesOn);if(IN)$('tk').textContent='Back to the ride';const g=get();await(FR?g:Promise.race([g,wait(1200)]));if(RIDE){history.replaceState(null,'',location.pathname+location.hash);await wait(calm?0:260);document.body.classList.remove('shut');wait(500).then(()=>greet(PG().hello4))}film();await g;if(IN){parent.postMessage({gsl:'in'},location.origin);await wait(calm?0:200);document.body.classList.remove('shut')}setInterval(()=>document.hidden||get(),30000);setInterval(tick,1000)})();
 </script></body></html>
