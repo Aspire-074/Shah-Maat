@@ -8,17 +8,7 @@ body{margin:0;background:#000;color:#fff;font:500 19px/1.4 'Barlow Condensed',Ar
 h1,h2,h3{font-family:var(--st);font-weight:400;line-height:.95;margin:0;color:var(--cream)}p{margin:0}.dim{color:var(--dim)}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .w{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
-/* welcome ride: one metro car, the world moves past it, and the train doors open on the playing hall */
-#film{--tw:min(980px,150vw);position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse 120% 70% at 50% 100%,#1C2030 0,#05070D 62%);overflow:hidden;display:none;cursor:pointer}#film.show{display:block}
-#film .world{position:absolute;top:0;bottom:0;left:0;width:calc(200vw + 6200px);will-change:transform;background:repeating-linear-gradient(90deg,transparent 0 230px,rgba(248,233,217,.07) 230px 250px) 0 0/auto calc(50% + var(--tw)*.16) no-repeat}
-#film .lamp{position:absolute;left:0;right:0;top:2.5%;height:6px;background:repeating-linear-gradient(90deg,rgba(248,233,217,.45) 0 34px,transparent 34px 250px)}
-#film .sign{position:absolute;top:calc(56% - var(--tw)*.125 - 74px);transform:translateX(-50%);background:var(--cream);color:#1C2030;border-radius:12px;padding:12px 26px 6px;font:400 clamp(26px,3.6vw,44px)/1 var(--st);white-space:nowrap;box-shadow:0 10px 0 -4px var(--pink)}
-#film .sign.end{background:var(--pink);box-shadow:0 10px 0 -4px var(--cream)}
-#film .rail{position:absolute;left:0;right:0;top:calc(56% + var(--tw)*.112);height:8px;background:#3a4157;box-shadow:0 18px 0 -4px #1C2030}
-#film .car{position:absolute;left:50%;top:56%;width:var(--tw);transform:translate(-50%,-50%)}#film .car svg{display:block;width:100%;height:auto;animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(2px)}}
-#film .say{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:min(1100px,92vw);text-align:center;z-index:2}#film .say h2{font-size:clamp(40px,6.4vw,88px);line-height:.9;color:#fff}
-#film .plat{position:absolute;left:0;right:0;bottom:0;top:calc(56% + var(--tw)*.112 + 30px);background:#0B0E17;border-top:8px solid var(--cream)}#film .plat:before{content:"";position:absolute;left:0;right:0;top:14px;height:10px;background:repeating-linear-gradient(90deg,var(--pink) 0 18px,transparent 18px 30px);opacity:.8}#film .say p{font-size:clamp(21px,3vw,32px);margin-top:12px;color:var(--cream)}
-#film .skip{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:3;background:none;color:var(--cream);border:2px solid var(--cream);border-radius:12px;padding:10px 20px 7px;font:400 22px/1 var(--st)}
+/* the message for someone who has just finished the ride */
 #hall{position:fixed;left:50%;top:112px;z-index:55;transform:translateX(-50%);background:var(--cream);color:#000;border-radius:14px;padding:14px 26px 10px;font:400 clamp(24px,3.4vw,36px)/1 var(--st);white-space:nowrap;box-shadow:0 10px 0 -4px var(--pink);transition:opacity .5s,transform .5s var(--ease)}#hall.out{opacity:0;transform:translate(-50%,-30px)}
 #pre{position:sticky;top:0;z-index:6;background:var(--pink);color:#000;text-align:center;font-weight:700;padding:8px}
 /* top bar and hero */
@@ -72,14 +62,6 @@ footer .rule{width:100%;height:2px;background:var(--line)}
 </style></head><body>
 <div id="doors" aria-hidden="true"><div class="door" id="dl"></div><div class="door" id="dr"></div></div>
 <script>if(parent!=window&&/[?&]in=1/.test(location.search)&&!/ng=1/.test(location.search)||/[?&]from=ride/.test(location.search))document.body.className='shut'</script>
-<div id="film" role="dialog" aria-label="Welcome ride to the playing hall">
- <div class="world" aria-hidden="true"><div class="lamp"></div><div class="sign" style="left:calc(50vw + 1500px)">Selection Arena</div><div class="sign" style="left:calc(50vw + 3400px)">House teams</div><div class="sign end" style="left:calc(50vw + 6000px)">Playing hall</div></div>
- <div class="rail" aria-hidden="true"></div><div class="plat" aria-hidden="true"></div>
- <div class="car" aria-hidden="true"><svg viewBox="0 0 1000 250"><path d="M42 30h840q76 0 98 78v92q0 20-20 20H42q-22 0-22-20V52q0-22 22-22z" fill="#F8E9D9"/><path d="M20 176h966v16H20z" fill="#FF69AF"/><g fill="#1C2030"><rect x="64" y="60" width="124" height="80" rx="16"/><rect x="214" y="60" width="124" height="80" rx="16"/><rect x="528" y="60" width="124" height="80" rx="16"/><rect x="678" y="60" width="98" height="80" rx="16"/><path d="M804 60h96q38 0 52 50v30H804z"/><rect x="370" y="60" width="64" height="88" rx="12"/><rect x="442" y="60" width="64" height="88" rx="12"/><rect x="80" y="220" width="190" height="16" rx="8"/><rect x="716" y="220" width="190" height="16" rx="8"/></g><path d="M362 42h152v178H362z" fill="none" stroke="#1C2030" stroke-width="5"/><path d="M438 42v178" stroke="#1C2030" stroke-width="4"/><g fill="#FF69AF"><circle cx="126" cy="99" r="12"/><path d="M110 140l7-27h18l7 27z"/><circle cx="276" cy="99" r="12"/><path d="M260 140l7-27h18l7 27z"/><circle cx="590" cy="99" r="12"/><path d="M574 140l7-27h18l7 27z"/></g><circle cx="958" cy="156" r="9" fill="#FF69AF"/><g fill="#3a4157" stroke="#1C2030" stroke-width="5"><circle cx="128" cy="228" r="17"/><circle cx="222" cy="228" r="17"/><circle cx="764" cy="228" r="17"/><circle cx="858" cy="228" r="17"/></g></svg></div>
- <div class="say"><h2>Welcome aboard !!</h2><p>12 Houses. 3 days. One champion.</p></div>
- <button type="button" class="skip">Skip the ride</button>
-</div>
-<script>try{if(!/[?&]((in|nofilm)=1|from=ride)/.test(location.search)&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(performance.getEntriesByType('navigation')[0]||{}).type!='back_forward'&&((performance.getEntriesByType('navigation')[0]||{}).type=='reload'||!/\/(player|watch)\//.test(document.referrer)))document.getElementById('film').classList.add('show')}catch(_){}</script>
 <div id="pre" hidden>Preview. Only you can see this.</div>
 <div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-margazhi.png" alt="Paradox in Margazhi’27"></div><div><button type="button" class="sw" id="sw" role="switch" aria-checked="true">Gates<i></i></button><a class="tk" id="tk" href="../" data-gate>Get your ticket</a></div></div>
 <div class="w hero"><h1><b id="w1">Grand Swiss</b> <span id="w2">League</span></h1><div class="dep"><div id="dep"></div><div class="cd" id="cd"></div></div></div></div>
@@ -103,7 +85,7 @@ function castDay(d){const c=D.cast||{},y=web(c[String(d)])?c[String(d)]:'',l=on(
  const site=`<a class="btn" href="${E(web(c.web)?c.web:'../watch/')}"${IN?' target="_blank" rel="noopener"':''}><i></i>Watch on Website</a>`;
  return`<section class="cast${y||d==3||l&&MATCH?' go':''}"><div><h2>Live broadcast, Day ${d}</h2><p>${f?`Day ${d} is over.`:l?'The match is on right now.':`Starts ${F(at(d),{weekday:'long',day:'numeric',month:'long'})} at ${hr(at(d))}.${y||d==3?'':' The link comes soon.'}`}</p></div><div class="pair">${l&&MATCH?`<a class="btn" href="${E(MATCH)}" target="_blank" rel="noopener noreferrer">Go to the match</a>`:''}${d==3?site+yt:yt}</div></section>`}
 /* the look the desk sets: logo sizes, the House logos at the bottom, the welcome words */
-const PAGE0={film:true,hello1:'Welcome aboard !!',hello2:'12 Houses. 3 days. One champion.',hello3:'Next stop, the playing hall',hello4:'Welcome to the playing hall',houses:true,sm:100,cc:100,mz:100,title1:'Grand Swiss',title2:'League',datesH:'Important dates',housesH:'These 12 Houses are participating',ticket:'Get your GSL ticket',sign1:'Selection Arena',sign2:'House teams',sign3:'Playing hall',skip:'Skip the ride'},PG=()=>({...PAGE0,...(D.page||{})});
+const PAGE0={hello4:'Welcome to the playing hall',houses:true,sm:100,cc:100,mz:100,title1:'Grand Swiss',title2:'League',datesH:'Important dates',housesH:'These 12 Houses are participating',ticket:'Get your GSL ticket'},PG=()=>({...PAGE0,...(D.page||{})});
 const HOUSES='Bandipur Corbett Gir Kanha Kaziranga Nallamala Namdapha Nilgiri Pichavaram Saranda Sundarbans Wayanad'.split(' ');
 function brand(){const p=PG();document.querySelectorAll('.brand img').forEach(i=>{const s=Math.max(0,+p[i.dataset.k]||0)/100;i.style.setProperty('--s',s);i.hidden=!s});$('fh').hidden=p.houses===false;for(const[i,k]of[['w1','title1'],['w2','title2'],['w4','housesH'],['w5','ticket']])$(i).textContent=p[k]||PAGE0[k];if(!$('hl').children.length)$('hl').innerHTML=HOUSES.map(h=>`<li><img src="../houses/${h.toLowerCase()}.webp" alt="" width="100" height="100" loading="lazy"><span>${h}</span></li>`).join('')}
 /* important dates, in date order. The next one is marked, past ones fade */
@@ -142,22 +124,7 @@ const SERVER='https://gsl.gsl-server.workers.dev',FR=PRE&&parent!=window,sent=FR
 let last='';async function get(){let d=null;if(FR)d=await sent;else if(PRE){try{d=JSON.parse(localStorage.getItem('gsl-pre'))||{}}catch(_){d={}}}else try{const r=await fetch('../announcements.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json();else if(r.status==404)d={}}catch(_){}
  if(d&&typeof d=='object'){const j=JSON.stringify(d);if(j!=last){last=j;D=d;SET={day1:D.hours?D.day1:SET.day1,hours:D.hours||3};if(tab<0)tab=[1,2,3].find(on)||(done(3)?4:[1,2,3].find(n=>(D.live||{})[n]||(!done(n)&&(D.lineup||{})[n]))||(done(2)?2:done(1)?1:0));draw()}}
  else if(!last){last='x';if(tab<0)tab=1;draw();$('m').innerHTML=none('This did not load','Check your internet. The page tries again by itself.')}}
-/* the welcome ride. The car rolls in, the world moves past it, it stops at the playing hall, and the train doors open on this page.
-   It plays on every visit and refresh. Skip, Escape or a click anywhere ends it at once */
 async function greet(x){if(!x)return;const t=document.createElement('div');t.id='hall';t.setAttribute('role','status');t.textContent=x;t.className='out';document.body.append(t);await wait(30);t.classList.remove('out');await wait(2600);t.classList.add('out');await wait(600);t.remove()}
-async function film(){const f=$('film');if(!f.classList.contains('show'))return;
- if(PG().film===false){f.remove();return}
- const s=f.querySelector('.say'),h=s.querySelector('h2'),p=s.querySelector('p'),T=[];let over=false;
- const say=(a,b)=>{s.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).finished.then(()=>{h.textContent=a;p.textContent=b;p.hidden=!b;s.animate([{opacity:0,transform:'translate(-50%,14px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'})})};
- const P=PG();f.querySelectorAll('.sign').forEach((e,i)=>{const t=P['sign'+(i+1)];e.textContent=t;e.hidden=!t});f.querySelector('.skip').textContent=P.skip||PAGE0.skip;h.textContent=P.hello1;p.textContent=P.hello2;p.hidden=!P.hello2;s.animate([{opacity:0},{opacity:1}],{duration:500,delay:250,fill:'backwards'});
- f.querySelector('.car').animate([{transform:'translate(-175%,-50%)'},{transform:'translate(-50%,-50%)'}],{duration:1400,easing:'cubic-bezier(.15,.7,.3,1)',fill:'forwards'});
- const ride=f.querySelector('.world').animate([{transform:'translateX(0)'},{transform:'translateX(-6000px)'}],{duration:4200,delay:900,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
- T.push(setTimeout(()=>say(P.hello3,''),2900));
- const end=async quick=>{if(over)return;over=true;T.forEach(clearTimeout);removeEventListener('keydown',key);
-  if(!quick){document.body.classList.add('shut');await wait(720)}f.remove();if(!quick){await wait(200);document.body.classList.remove('shut');await wait(450)}
-  greet(P.hello4)};
- const key=e=>{if(e.key=='Escape')end(true)};addEventListener('keydown',key);f.addEventListener('click',()=>end(true));
- ride.finished.then(()=>wait(650)).then(()=>end(false))}
 (async()=>{$('pre').hidden=!PRE;try{const r=await fetch('../settings.json?t='+Date.now());if(r.ok){const s=await r.json();if(web(s.match))MATCH=s.match;if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.day1))SET={day1:s.day1,hours:+s.hours||3}}}catch(_){}
- $('sw').setAttribute('aria-checked',gatesOn);if(IN)$('tk').textContent='Back to the ride';const g=get();await(FR?g:Promise.race([g,wait(1200)]));if(RIDE){history.replaceState(null,'',location.pathname+location.hash);await wait(calm?0:260);document.body.classList.remove('shut');wait(500).then(()=>greet(PG().hello4))}film();await g;if(IN){parent.postMessage({gsl:'in'},location.origin);await wait(calm?0:200);document.body.classList.remove('shut')}setInterval(()=>document.hidden||get(),30000);setInterval(tick,1000)})();
+ $('sw').setAttribute('aria-checked',gatesOn);if(IN)$('tk').textContent='Back to the ride';const g=get();await(FR?g:Promise.race([g,wait(1200)]));if(RIDE){history.replaceState(null,'',location.pathname+location.hash);await wait(calm?0:260);document.body.classList.remove('shut');wait(500).then(()=>greet(PG().hello4))}await g;if(IN){parent.postMessage({gsl:'in'},location.origin);await wait(calm?0:200);document.body.classList.remove('shut')}setInterval(()=>document.hidden||get(),30000);setInterval(tick,1000)})();
 </script></body></html>
