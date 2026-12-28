@@ -10,7 +10,7 @@ h1,h2,h3{font-family:var(--st);font-weight:400;line-height:.95;margin:0;color:va
 .w{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 .top{background:#000 url(../mail/images/bg-map.png) center 30%/620px;border-bottom:6px solid var(--cream)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px}.bar a{color:var(--cream);font-weight:600;text-underline-offset:4px}
-.brand{--k:1;display:flex;align-items:center;gap:22px}.brand img{display:block;width:auto;height:calc(var(--b)*var(--k))}.brand img+img{padding-left:22px;border-left:2px solid rgba(248,233,217,.22)}.brand [data-k=sm]{--b:76px}.brand [data-k=cc]{--b:38px}.brand [data-k=mz]{--b:57px}
+.brand{--k:1;display:flex;align-items:center;gap:22px}.brand img{display:block;width:auto;height:calc(var(--b)*var(--k))}.brand img+img{padding-left:22px;border-left:2px solid rgba(248,233,217,.22)}.brand [data-k=sm]{--b:76px}.brand [data-k=cc]{--b:38px}.brand [data-k=mz]{--b:70px}
 .hd{display:flex;justify-content:space-between;align-items:end;gap:14px 30px;flex-wrap:wrap;padding-top:40px;padding-bottom:26px}h1{font-size:clamp(64px,11vw,132px);line-height:.82;color:#fff}.hd p{font-size:22px}
 .st{font:400 22px/1 var(--st);padding:9px 14px 6px;border-radius:9px;background:var(--line);white-space:nowrap}.st.lv{background:var(--pink);color:#000}.st.lv:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#000;margin-right:8px;vertical-align:2px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.2}}
 /* the stage: the place where the broadcast will play. For now it shows the state of Day 3 and opens the stream */
@@ -27,7 +27,7 @@ main{display:grid;gap:40px;padding-top:30px!important;padding-bottom:80px!import
 @media(max-width:700px){.w{padding-left:16px;padding-right:16px}.brand{--k:.66;gap:13px}.brand img+img{padding-left:13px}.two{grid-template-columns:minmax(0,1fr)}.stage{aspect-ratio:auto;min-height:420px}.fl b{min-width:48px;font-size:34px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-margazhi.png" alt="Margazhi’27"></div><a href="../announcements/#day3">Back to the announcements</a></div></div>
+<div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-m27.svg" alt="Paradox in Margazhi’27"></div><a href="../announcements/#day3">Back to the announcements</a></div></div>
 <div class="w hd"><div><h1>Watch Day 3</h1><p id="when">Puzzle Challenge</p></div><span class="st" id="st">Coming up</span></div>
 <div class="w"><section class="stage" id="stage" aria-live="polite"></section></div>
 <main class="w" id="m"></main>

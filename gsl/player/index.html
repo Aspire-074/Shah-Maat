@@ -12,7 +12,7 @@ h1,h2,h3{font-family:var(--st);font-weight:400;line-height:.95;margin:0;color:va
 .w{max-width:1180px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 .top{background:#000 url(../mail/images/bg-map.png) center 30%/620px;border-bottom:6px solid var(--cream)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px}.bar>a{color:var(--cream);font-weight:600;text-underline-offset:4px}
-.brand{--k:1;display:flex;align-items:center;gap:22px}.brand img{display:block;width:auto;height:calc(var(--b)*var(--k))}.brand img+img{padding-left:22px;border-left:2px solid rgba(248,233,217,.22)}.brand [data-k=sm]{--b:76px}.brand [data-k=cc]{--b:38px}.brand [data-k=mz]{--b:57px}
+.brand{--k:1;display:flex;align-items:center;gap:22px}.brand img{display:block;width:auto;height:calc(var(--b)*var(--k))}.brand img+img{padding-left:22px;border-left:2px solid rgba(248,233,217,.22)}.brand [data-k=sm]{--b:76px}.brand [data-k=cc]{--b:38px}.brand [data-k=mz]{--b:70px}
 .find{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding-top:28px}.find label{flex:1;min-width:240px;max-width:460px}.find span{display:block;color:var(--dim);margin-bottom:5px}.find input{width:100%;height:54px;background:var(--ink);border:2px solid #59617c;border-radius:14px;color:#fff;font:600 20px 'Barlow Condensed',Arial;padding:0 16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--cream);color:#000;border:0;border-radius:12px;font:400 24px/1 var(--st);padding:15px 22px 11px;text-decoration:none;cursor:pointer}
 main{display:grid;gap:44px;padding-top:34px!important;padding-bottom:84px!important}main>*{min-width:0}
@@ -39,7 +39,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--cream);font-weight:60
 @media(max-width:760px){.w{padding-left:16px;padding-right:16px}.brand{--k:.66;gap:13px}.brand img+img{padding-left:13px}.bar{flex-wrap:wrap}.bar>.brand{width:100%;justify-content:space-between}.who{grid-template-columns:minmax(0,1fr)}.who img{width:96px;height:96px}.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-margazhi.png" alt="Margazhi’27"></div><a href="../announcements/#players">Back to the announcements</a></div></div>
+<div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-m27.svg" alt="Paradox in Margazhi’27"></div><a href="../announcements/#players">Back to the announcements</a></div></div>
 <form class="w find" id="ff"><label><span>Find a player by username or name</span><input id="q" list="all" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn">Show statistics</button><datalist id="all"></datalist></form>
 <main class="w" id="m"><p class="src">Loading</p></main>
 <script>
