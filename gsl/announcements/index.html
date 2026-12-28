@@ -124,6 +124,32 @@ if(canFull){let was=inFull();for(const e of['fullscreenchange','webkitfullscreen
  const first=e=>{if(!wish()||quit||inFull()||e.target.closest&&e.target.closest('#fs,a[href]:not([data-gate])')||e.key=='Escape')return;goFull()};document.addEventListener('click',first,true);document.addEventListener('keydown',first,true);
  $('fs').onclick=()=>{const on=!(inFull()||(wish()&&!quit));try{localStorage.setItem('gsl-full',on?'1':'0')}catch(_){}if(on){quit=false;goFull()}else if(inFull())(TOPD.exitFullscreen||TOPD.webkitExitFullscreen).call(TOPD);showFull()}}
 async function gate(f){if(!gatesOn||calm)return f();if(moving)return;moving=true;document.body.classList.add('shut');await wait(720);f();await wait(160);document.body.classList.remove('shut');await wait(520);moving=false}
+// rubber band. The page has three parts: the title, the days, the Houses. At the edge of a part the page stretches and springs back.
+// A firmer scroll goes across and lands with a small bounce. Touch screens keep their own scrolling
+const RB=!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches;let rbBusy=0;
+if(RB){const H=document.documentElement,Y=()=>H.scrollTop,set=y=>scrollTo({top:y,behavior:'instant'});H.style.scrollSnapType='none';
+ const parts=()=>{const max=H.scrollHeight-innerHeight,nav=document.querySelector('nav').offsetHeight,a=Math.min(max,$('stop').offsetTop),f=document.querySelector('footer').offsetTop,b=Math.max(a,f-innerHeight),c=Math.min(max,f-nav),p=[[0,Math.max(0,a+nav-innerHeight)],[a,b]];if(c>b+4)p.push([c,max]);else p[1][1]=max;return p};
+ let raf=0,pos=0,want=0,pull=0,side=0,tries=0,last=0,edgeAt=0,quiet=0,idle,dir=1;
+ const halt=()=>{cancelAnimationFrame(raf);raf=0;rbBusy=0},spring=(to,v=0,k=170,z=.58)=>{halt();rbBusy=1;let y=Y(),t0=performance.now();const damp=2*Math.sqrt(k)*z,step=t=>{let dt=Math.min(.034,(t-t0)/1000);t0=t;for(;dt>0;dt-=.004){const h=Math.min(dt,.004);v+=(-k*(y-to)-damp*v)*h;y+=v*h}if(Math.abs(y-to)<.6&&Math.abs(v)<12){set(to);want=to;return halt()}set(y);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ const where=y=>{const p=parts();let i=p.findIndex(([a,b])=>y<=b+2);if(i<0)i=p.length-1;if(y<p[i][0]-2&&i&&y-p[i-1][1]<p[i][0]-y)i--;return[p,i]};
+ addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY||document.body.classList.contains('shut'))return;
+  const n=performance.now(),d=e.deltaY*(e.deltaMode==1?33:e.deltaMode==2?innerHeight*.9:1),s=Math.sign(d),gap=n-last;last=n;
+  // the rest of a swipe after crossing is swallowed, until the fingers pause
+  if(quiet){if(gap<130&&n-quiet<900){e.preventDefault();return}quiet=0}
+  if(gap>220&&!side)want=Y();
+  const[p,i]=where(side?pos:want),[a,b]=p[i],next=p[i+s],to=want+d;
+  if(!side&&(s>0?to<=b:to>=a)){if(raf){halt()}want=to;return}
+  if(!next){side=0;return}
+  e.preventDefault();const edge=s>0?b:a;
+  if(side!=s||pos!=edge||gap>1600){side=s;pos=edge;pull=0;tries=0;edgeAt=n}else if(gap>160)tries++;
+  pull+=Math.abs(d);want=edge;clearTimeout(idle);
+  if((pull>=190&&n-edgeAt>230)||tries>=2){const land=s>0?next[0]:next[1];side=0;pull=0;quiet=n;pos=land;want=land;spring(land,s*900);return}
+  halt();rbBusy=1;const goal=edge+s*105*(1-Math.exp(-pull/170)),pullTo=()=>{const y=Y(),q=y+(goal-y)*.34;set(Math.abs(goal-y)<1?goal:q);raf=Math.abs(goal-y)<1?0:requestAnimationFrame(pullTo)};raf=requestAnimationFrame(pullTo);
+  idle=setTimeout(()=>{if(quiet)return;spring(edge);setTimeout(()=>{if(performance.now()-last>1500)side=0},1650)},130)},{passive:false});
+ // keys, the scroll bar and links: never rest between two parts, go on in the same direction
+ let y0=0;addEventListener('scroll',()=>{const y=Y();if(!rbBusy&&y!=y0)dir=Math.sign(y-y0);y0=y},{passive:true});
+ addEventListener('scrollend',()=>{if(rbBusy||side&&performance.now()-last<200||moving)return;const y=Y(),p=parts();for(let i=0;i<p.length-1;i++)if(y>p[i][1]+3&&y<p[i+1][0]-3){spring(dir>0?p[i+1][0]:p[i][1]);return}});
+ addEventListener('pointerdown',()=>{if(rbBusy){halt();clearTimeout(idle);const[p,i]=where(Y());spring(Math.min(p[i][1],Math.max(p[i][0],Y())),0,170,1)}side=0},true)}
 const go=i=>gate(()=>{tab=i;history.replaceState(null,'',location.search+'#'+HASH[i]);draw();scrollTo(0,$('stop').offsetTop)});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-r]'),b=e.target.closest('[data-i]'),a=e.target.closest('a[data-gate]');
  if(e.target.closest('#sw')){gatesOn=!gatesOn;$('sw').setAttribute('aria-checked',gatesOn)}else if(r){const[x,y]=r.dataset.r.split(':');rsel[x]=y;draw();const q=document.querySelector(`[data-r="${x}:${y}"]`);if(q)q.focus({preventScroll:true})}
