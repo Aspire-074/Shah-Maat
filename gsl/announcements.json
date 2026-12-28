@@ -1,0 +1,54 @@
+{
+ "v": 2,
+ "at": 1798426057299,
+ "times": {
+  "1": "2027-01-21T17:00",
+  "2": "2027-01-22T17:00",
+  "3": "2027-01-23T17:00"
+ },
+ "hours": 3,
+ "list": [],
+ "lineup": {},
+ "live": {},
+ "days": {},
+ "notes": [
+  {
+   "id": "my6ocvua",
+   "t": "dynrhn",
+   "x": "tnyetntyn",
+   "u": "https://tyjnetynn.com",
+   "pin": true,
+   "at": 1798425920738
+  },
+  {
+   "id": "my6odyv9",
+   "t": "246hy5h54j",
+   "x": "36y354jmn6yebhw6545yegtv eb53uyhb",
+   "u": "",
+   "pin": false,
+   "at": 1798425971155
+  }
+ ],
+ "cast": {},
+ "info": {
+  "reg": "",
+  "last": "",
+  "rules": "",
+  "rulesAt": "",
+  "arena": "",
+  "club": "https://www.chess.com/club/iitm-bs-club",
+  "dates": []
+ },
+ "page": {
+  "hello4": "Welcome to the playing hall",
+  "houses": true,
+  "sm": 100,
+  "cc": 100,
+  "mz": 100,
+  "title1": "Grand Swiss",
+  "title2": "League",
+  "datesH": "Important dates",
+  "housesH": "These 12 Houses are participating",
+  "ticket": "Get your GSL ticket"
+ }
+}
