@@ -1,0 +1,3 @@
+Chess pieces "Merida" by Armando Hernandez Marroquin, from https://github.com/lichess-org/lila/tree/master/public/piece/merida
+Licence: GPL version 2 or later, https://www.gnu.org/licenses/gpl-2.0.txt
+Changed for GSL (December 2026): plain black and white instead of the gradient, straight bottom on king and queen, more room around the piece.
