@@ -42,9 +42,10 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--cream);font-weight:60
 <div class="top"><div class="w bar"><div class="brand"><img data-k="sm" src="../mail/images/logo-shahmaat.png" alt="Shah-Maat"><img data-k="cc" src="../mail/images/logo-chesscom.png" alt="Chess.com"><img data-k="mz" src="../mail/images/logo-margazhi.png" alt="Paradox in Margazhi’27"></div><a href="../announcements/#players">Back to the announcements</a></div></div>
 <form class="w find" id="ff"><label><span>Find a player by username or name</span><input id="q" list="all" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn">Show statistics</button><datalist id="all"></datalist></form>
 <main class="w" id="m"><p class="src">Loading</p></main>
+<script src="../live.js"></script>
 <script>
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),A=v=>Array.isArray(v)?v:[];
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,BN=['Open','Intermediate','Beginner','Female-reserved','Puzzle Challenge'],DAY=b=>b>3?3:b>1?2:1;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,BN0=['Open','Intermediate','Beginner','Female-reserved','Puzzle Challenge'],BN=[...BN0],DAY=b=>b>3?3:b>1?2:1;
 const F=(t,o)=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',...o});
 const logo=(h,s=46)=>`<img src="../houses/${encodeURIComponent(String(h).toLowerCase())}.webp" width="${s}" height="${s}" alt="" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;vertical-align:middle">`;
 let D={},U=(new URLSearchParams(location.search).get('u')||'').trim().toLowerCase(),CC=null,drawn=false;
@@ -89,9 +90,9 @@ const none=(t,s)=>`<section class="em"><h2>${t}</h2><p>${s}</p></section>`;
 // ---- the page ----
 function everyone(){return`<section class="sec"><h2>Pick a player</h2><p>Every player of the 12 Houses. Open one to see their games and ratings.</p><div class="hs">${A(D.list).map(h=>`<article class="ho"><header>${logo(h.h,52)}<h3>${E(h.h)}</h3></header>${A(h.l).map(p=>`<a href="?u=${encodeURIComponent(p.u)}"><b>${E(p.u)}${p.n?` <span>${E(p.n)}</span>`:''}</b><span>${p.r?E(p.r):''}</span></a>`).join('')}</article>`).join('')}</div></section>`}
 function gslPart(g){const{me,games,boards}=g,w=games.filter(x=>x.res=='W').length,dr=games.filter(x=>x.res=='D').length,l=games.filter(x=>x.res=='L').length,b=boards.find(x=>x.b<4)||boards[0],pz=boards.find(x=>x.b>3);
- const tiles=[b&&b.b<4?[b.p,`board points, ${BN[b.b]}`]:null,b&&b.b<4?[`${b.r} of ${b.of}`,b.final?'final rank on the board':'rank on the board so far']:null,games.length?[games.length,'games played']:null,games.length?[Math.round((w+dr/2)/games.length*100)+'%','score']:null,pz?[pz.p,'puzzle points']:null].filter(Boolean);
+ const tiles=[b&&b.b<4?[b.p,`board points, ${E(BN[b.b])}`]:null,b&&b.b<4?[`${b.r} of ${b.of}`,b.final?'final rank on the board':'rank on the board so far']:null,games.length?[games.length,'games played']:null,games.length?[Math.round((w+dr/2)/games.length*100)+'%','score']:null,pz?[pz.p,'puzzle points']:null].filter(Boolean);
  let o=tiles.length?`<section class="tiles">${tiles.map(([v,t])=>`<div class="tile"><b>${E(v)}</b><span>${E(t)}</span></div>`).join('')}</section>`:'';
- if(!games.length)return o+none('No games yet',b&&b.b>3?'This player plays the Puzzle Challenge, so there are no games to show.':'Games show up here as soon as the first results are published.');
+ if(!games.length)return o+none('No games yet',b&&b.b>3?`This player plays the ${E(BN[4])}, so there are no games to show.`:'Games show up here as soon as the first results are published.');
  return o+`<section class="sec"><h2>Points round by round</h2><p>Points added up after each round: 1 for a win, half for a draw.</p><div class="panel"><div class="chart" id="c1"></div>
   <div class="strip">${games.map(x=>`<div class="chip ${x.res}"><i>${x.res}</i><small>Round ${x.r}, ${x.white?'White':'Black'}</small><span>v ${x.opp?E(x.oppU||x.opp):'bye'}</span></div>`).join('')}</div>
   <details><summary>Show as a table</summary><table><tr><th>Round</th><th>Colour</th><th>Opponent</th><th>House</th><th>Result</th><th>Points so far</th></tr>${games.map((x,i)=>`<tr><td>${x.r}</td><td>${x.white?'White':'Black'}</td><td>${E(x.oppU||'-')}</td><td>${E(x.opp||'bye')}</td><td>${{W:'Won',D:'Drawn',L:'Lost'}[x.res]}</td><td>${games.slice(0,i+1).reduce((s,y)=>s+y.pts,0)}</td></tr>`).join('')}</table></details></div></section>
@@ -108,10 +109,11 @@ function draw(anim){const g=U&&gsl(U);$('all').innerHTML=A(D.list).flatMap(h=>A(
  if(!U){document.title='Player statistics | Grand Swiss League';$('m').innerHTML=A(D.list).length?everyone():none('Players are on the way','Player statistics open once the player list is published.');return}
  if(!g){$('m').innerHTML=none('Not in the player list',`${E(U)} is not a GSL player, or the list is not published yet.`)+(A(D.list).length?everyone():'');return}
  document.title=`${g.me.u} | GSL player statistics`;const b=g.boards[0];
- $('m').innerHTML=`<section class="who">${logo(g.me.h,132).replace(/style="[^"]*"/,'')}<div><h1>${E(g.me.u)}</h1>${g.me.n?`<p>${E(g.me.n)}</p>`:''}<span class="tag">${E(g.me.h)}</span>${b?`<span class="tag">${b.b>3?'Puzzle Challenge':`Board ${b.b+1}, ${BN[b.b]}`}</span><span class="tag">Day ${DAY(b.b)}</span>`:''}${g.me.r?`<span class="tag">Rating checked by GSL: ${E(g.me.r)}</span>`:''}</div></section>${gslPart(g)}${ccPart()}`;
+ $('m').innerHTML=`<section class="who">${logo(g.me.h,132).replace(/style="[^"]*"/,'')}<div><h1>${E(g.me.u)}</h1>${g.me.n?`<p>${E(g.me.n)}</p>`:''}<span class="tag">${E(g.me.h)}</span>${b?`<span class="tag">${b.b>3?E(BN[4]):`Board ${b.b+1}, ${E(BN[b.b])}`}</span><span class="tag">Day ${DAY(b.b)}</span>`:''}${g.me.r?`<span class="tag">Rating checked by GSL: ${E(g.me.r)}</span>`:''}</div></section>${gslPart(g)}${ccPart()}`;
  if($('c1')){let s=0;const pts=g.games.map(x=>({...x,y:s+=x.pts}));line($('c1'),pts,{label:'Points after each round',color:'#FF69AF',min:0,anim:once('c1'),ticks:(lo,hi)=>{const top=Math.max(1,Math.ceil(hi)),st=top>6?2:1;return Array.from({length:Math.ceil(top/st)+1},(_,i)=>i*st)},fy:v=>v,xs:p=>p.map((x,i)=>[i,'R'+x.r]),tip:p=>`<b>${p.y} after round ${p.r}</b>${{W:'Won',D:'Drew',L:'Lost'}[p.res]} as ${p.white?'White':'Black'} v ${E(p.oppU||p.opp||'bye')}`})}
  if($('c2')){const p=CC.pts,step=Math.max(1,Math.round(p.length/5));line($('c2'),p,{label:'Blitz rating after each game',color:'#338ced',anim:once('c2'),ticks:(lo,hi)=>nice(lo,hi),fy:v=>v,xs:q=>q.map((x,i)=>[i,F(x.t,{day:'numeric',month:'short'})]).filter((_,i)=>i%step==0),tip:x=>`<b>${x.y}</b>${F(x.t,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`})}}
-let last='';async function get(){try{const r=await fetch('../announcements.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();if(t==last)return;last=t;D=JSON.parse(t)||{};draw(!drawn);drawn=true}catch(_){if(!drawn)$('m').innerHTML=none('This did not load','Check your internet. The page tries again by itself.')}}
+let last='',L=null;const use=d=>{const t=JSON.stringify(d);if(!d||(d.at||0)<(D.at||0)||t==last)return;last=t;D=d;{const p=D.page||{};BN0.forEach((n,i)=>BN[i]=p['b'+i]||n)}draw(!drawn);drawn=true};
+async function get(){try{const r=await fetch('../announcements.json?t='+Date.now(),{cache:'no-store'});if(r.ok)use(await r.json())}catch(_){if(!drawn)$('m').innerHTML=none('This did not load','Check your internet. The page tries again by itself.')}}
 const seen=new Map();
 async function open(u){U=u;CC=seen.get(u)||null;history.replaceState(null,'',u?'?u='+encodeURIComponent(u):location.pathname);draw(true);if(u&&gsl(u)&&!seen.has(u)){const r=await chess(u);if(!r.err||r.err=='gone')seen.set(u,r);if(U==u){CC=r;draw(true)}}}
 // a username, a Chess.com link or a real name all find the player
@@ -119,5 +121,5 @@ async function open(u){U=u;CC=seen.get(u)||null;history.replaceState(null,'',u?'
 let rw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth==rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>draw(false),200)});
 $('ff').onsubmit=e=>{e.preventDefault();let v=$('q').value.trim().toLowerCase().replace(/^.*chess\.com\/member\//,'').replace(/^@|\/$/g,'');if(!v)return;
  if(!gsl(v)){const p=A(D.list).flatMap(h=>A(h.l)).find(p=>String(p.n||'').toLowerCase().includes(v));if(p)v=String(p.u).toLowerCase()}open(v)};
-(async()=>{$('q').value=U;await get();await open(U);setInterval(()=>document.hidden||get(),30000)})();
+(async()=>{$('q').value=U;if(window.gslLive)L=gslLive(j=>use(j.site));await get();await open(U);setInterval(()=>document.hidden||(L&&L.on)||get(),30000)})();
 </script></body></html>

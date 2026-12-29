@@ -31,6 +31,7 @@ main{display:grid;gap:40px;padding-top:30px!important;padding-bottom:80px!import
 <div class="w hd"><div><h1>Watch Day 3</h1><p id="when">Puzzle Challenge</p></div><span class="st" id="st">Coming up</span></div>
 <div class="w"><section class="stage" id="stage" aria-live="polite"></section></div>
 <main class="w" id="m"></main>
+<script src="../live.js"></script>
 <script>
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),A=v=>Array.isArray(v)?v:[],web=u=>/^https:\/\//.test(u||'');
 let D={},SET={day1:'2027-01-21T17:00',hours:3},key='';
@@ -40,7 +41,7 @@ const fin=()=>!!(D.days||{})[3],live=()=>!fin()&&Date.now()>=at()&&Date.now()<en
 const logo=(h,s=46)=>`<img class="lg" src="../houses/${encodeURIComponent(String(h).toLowerCase())}.webp" width="${s}" height="${s}" alt="">`;
 const rows=l=>A(l).map(r=>{const p=r.p??r.t;return`<div class="r${r.r==1&&p>0?' one':''}"><span class="k">${E(r.r)}</span>${logo(r.h)}<div><b>${E(r.h)}</b>${r.u?`<small>${E(r.u)}</small>`:''}</div><span class="p">${E(p)}</span></div>`}).join('');
 function stage(){const s=state(),y=web((D.cast||{})[3])?D.cast[3]:'',k=s+y;$('st').textContent={soon:'Coming up',live:'Live now',wait:'Results soon',over:'Finished'}[s];$('st').className='st'+(s=='live'?' lv':'');
- $('when').textContent=`Puzzle Challenge, ${F(at(),{weekday:'long',day:'numeric',month:'long'})}, ${hr(at())} to ${hr(end())}`;const left=()=>{const x=Math.max(0,at()-Date.now());return[x/864e5,x/36e5%24,x/6e4%60,x/1e3%60].map(n=>String(Math.floor(n)).padStart(2,'0'))};
+ $('when').textContent=`${(D.page||{}).b4||'Puzzle Challenge'}, ${F(at(),{weekday:'long',day:'numeric',month:'long'})}, ${hr(at())} to ${hr(end())}`;const left=()=>{const x=Math.max(0,at()-Date.now());return[x/864e5,x/36e5%24,x/6e4%60,x/1e3%60].map(n=>String(Math.floor(n)).padStart(2,'0'))};
  if(k==key){if(s=='soon')$('stage').querySelectorAll('.fl b').forEach((b,i)=>b.textContent=left()[i]);return}key=k;
  const yt=y?`<a class="btn${s=='live'?' pk':''}" href="${E(y)}" target="_blank" rel="noopener noreferrer"><i></i>Open the live stream on YouTube</a>`:'<button type="button" class="btn" disabled><i></i>The stream link comes soon</button>';
  if(s=='soon'){const v=left();$('stage').innerHTML=`<div><h2>The broadcast starts in</h2><div class="fl">${['days','hours','min','sec'].map((t,i)=>`<span><b>${v[i]}</b>${t}</span>`).join('')}</div>${yt}</div>`}
@@ -48,6 +49,8 @@ function stage(){const s=state(),y=web((D.cast||{})[3])?D.cast[3]:'',k=s+y;$('st
  else $('stage').innerHTML=`<div><h2>${s=='over'?'Day 3 is over':'The match has ended'}</h2><p>${s=='over'?'See who won the Grand Swiss League.':'Final results come soon.'}</p><a class="btn" href="../announcements/#overall">See the final results</a></div>`}
 function scores(){const x=(D.days||{})[3]||(D.live||{})[3];if(!x){$('m').innerHTML=`<section class="em"><h2>Scores show up here</h2><p>House scores appear as soon as Day 3 begins.</p></section>`;return}
  const t=A(x.table),pz=A(x.boards).find(b=>b.b>3);$('m').innerHTML=`<div class="two"><section class="sec"><h2>${fin()?'Final House table':'House table so far'}</h2>${rows(t)}</section><section class="sec"><h2>Puzzle scores</h2>${pz?rows(pz.rows):'<p>No puzzle scores yet.</p>'}</section></div>`}
-let last='';async function get(){try{const r=await fetch('../announcements.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.text();if(j!=last){last=j;D=JSON.parse(j)||{};if(D.hours)SET.hours=D.hours;key='';scores()}}catch(_){}stage()}
-(async()=>{try{const r=await fetch('../settings.json?t='+Date.now());if(r.ok){const s=await r.json();if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.day1))SET={day1:s.day1,hours:+s.hours||3}}}catch(_){}await get();setInterval(()=>document.hidden||get(),30000);setInterval(stage,1000)})();
+let last='',L=null;const use=d=>{const t=JSON.stringify(d);if(!d||(d.at||0)<(D.at||0)||t==last)return;last=t;D=d;if(D.hours)SET.hours=D.hours;key='';scores();stage()},
+ times=s=>{if(s&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.day1))SET={day1:s.day1,hours:+s.hours||3}};
+async function get(){try{const r=await fetch('../announcements.json?t='+Date.now(),{cache:'no-store'});if(r.ok)use(await r.json())}catch(_){}stage()}
+(async()=>{if(window.gslLive)L=gslLive(j=>{times(j.set);use(j.site);stage()});try{const r=await fetch('../settings.json?t='+Date.now());if(r.ok&&!(L&&L.on))times(await r.json())}catch(_){}await get();setInterval(()=>document.hidden||(L&&L.on)||get(),30000);setInterval(stage,1000)})();
 </script></body></html>
