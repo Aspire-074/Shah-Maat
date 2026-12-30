@@ -39,7 +39,7 @@ const F=(t,o)=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',...o}
 const at=()=>Date.parse(((D.times||{})[3]||new Date(Date.parse(SET.day1+'Z')+2*864e5).toISOString().slice(0,16))+'+05:30'),end=()=>at()+(+D.hours||SET.hours)*36e5;
 const fin=()=>!!(D.days||{})[3],live=()=>!fin()&&Date.now()>=at()&&Date.now()<end(),state=()=>fin()?'over':live()?'live':Date.now()>=end()?'wait':'soon';
 const logo=(h,s=46)=>`<img class="lg" src="../houses/${encodeURIComponent(String(h).toLowerCase())}.webp" width="${s}" height="${s}" alt="">`;
-const rows=l=>A(l).map(r=>{const p=r.p??r.t;return`<div class="r${r.r==1&&p>0?' one':''}"><span class="k">${E(r.r)}</span>${logo(r.h)}<div><b>${E(r.h)}</b>${r.u?`<small>${E(r.u)}</small>`:''}</div><span class="p">${E(p)}</span></div>`}).join('');
+const rows=l=>A(l).map(r=>{const p=r.p??r.t;return`<div class="r${r.r==1&&p>0?' one':''}"><span class="k">${E(r.r)}</span>${logo(r.h)}<div><b>${E(r.h)}</b>${r.u?`<small>${E(r.n?r.n+', '+r.u:r.u)}</small>`:''}</div><span class="p">${E(p)}</span></div>`}).join('');
 function stage(){const s=state(),y=web((D.cast||{})[3])?D.cast[3]:'',k=s+y;$('st').textContent={soon:'Coming up',live:'Live now',wait:'Results soon',over:'Finished'}[s];$('st').className='st'+(s=='live'?' lv':'');
  $('when').textContent=`${(D.page||{}).b4||'Puzzle Challenge'}, ${F(at(),{weekday:'long',day:'numeric',month:'long'})}, ${hr(at())} to ${hr(end())}`;const left=()=>{const x=Math.max(0,at()-Date.now());return[x/864e5,x/36e5%24,x/6e4%60,x/1e3%60].map(n=>String(Math.floor(n)).padStart(2,'0'))};
  if(k==key){if(s=='soon')$('stage').querySelectorAll('.fl b').forEach((b,i)=>b.textContent=left()[i]);return}key=k;
