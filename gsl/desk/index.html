@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>GSL</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#F8E9D9;font:600 22px Arial,sans-serif;text-align:center;padding:20px}</style></head><body><p id="p">Opening</p>
+<script src="../live.js"></script>
 <script>
-// The address of the server. This page sends people there to log in.
-const SERVER='https://gsl.gsl-server.workers.dev';
+// Sends people to the server that is in use now, to log in.
+gslServer().then(SERVER=>{
 const say=t=>document.getElementById('p').textContent=t;
 if(!SERVER)say('The desk is not connected yet.');
 else if(!/[?&]draft/.test(location.search)||!opener)location.replace(SERVER+'/');
@@ -11,4 +12,4 @@ else{ // the desk opened this page to preview a draft. Drafts from any other web
 const t=setTimeout(()=>say('Open the preview from the desk again.'),8000);
 addEventListener('message',e=>{const m=e.data;if(e.origin!=SERVER||e.source!=opener||!m||!['pre','try'].includes(m.gsl)||!m.data)return;clearTimeout(t);localStorage.setItem('gsl-'+m.gsl,JSON.stringify(m.data));const h=/#\w+$/.exec(m.to||'');location.replace(m.gsl=='pre'?'../announcements/?pre=1'+(h?h[0]:''):'../?try=1')});
 opener.postMessage('gsl-ready',SERVER)}
-</script></body></html>
+});</script></body></html>

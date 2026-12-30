@@ -162,7 +162,7 @@ document.addEventListener('input',e=>{if(e.target.id=='find'){find=e.target.valu
 const fullScreen=()=>document.documentElement.classList.toggle('full',innerHeight>=screen.height-1&&innerWidth>=screen.width-1);fullScreen();addEventListener('resize',fullScreen);
 addEventListener('hashchange',()=>{const i=HASH.indexOf(location.hash.slice(1));if(i>=0&&i!=tab)go(i)});
 // a preview inside the desk: the desk sends its draft. Nobody else is listened to
-const SERVER='https://gsl.gsl-server.workers.dev',FR=PRE&&parent!=window,sent=FR&&new Promise(r=>{addEventListener('message',e=>{if(e.origin==SERVER&&e.source==parent&&e.data&&e.data.gsl=='pre')r(e.data.data)});parent.postMessage('gsl-ready',SERVER)});
+const FR=PRE&&parent!=window,sent=FR&&gslServer().then(SERVER=>new Promise(r=>{addEventListener('message',e=>{if(e.origin==SERVER&&e.source==parent&&e.data&&e.data.gsl=='pre')r(e.data.data)});parent.postMessage('gsl-ready',SERVER)}));
 let last='',L=null;const news=j=>{const s=j.set;if(s){if(web(s.match))MATCH=s.match;if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.day1))SET={day1:s.day1,hours:+s.hours||3};if(last)draw()}if(j.site)use(j.site)};
 async function get(){let d=null;if(FR)d=await sent;else if(PRE){try{d=JSON.parse(localStorage.getItem('gsl-pre'))||{}}catch(_){d={}}}else try{const r=await fetch('../announcements.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json();else if(r.status==404)d={}}catch(_){}
  if(d)use(d);else if(!last){last='x';if(tab<0)tab=1;draw();$('m').innerHTML=none('This did not load','Check your internet. The page tries again by itself.')}}
